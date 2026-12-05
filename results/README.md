@@ -96,3 +96,38 @@ Recall@1. Recall@10 de Stiefel y lineal = 1.000 en ambos pares.
 Lectura: Stiefel queda primero también con modelos de oraciones, pero la tarea está **saturada**: identificar cuál de 2.500 abstracts es cuál es fácil porque los abstracts son muy distintos entre sí, así que la diferencia con el lineal ajustado (0.3–0.5 puntos) es chica y poco informativa. La tarea de recuperación con consultas (E09) es la prueba más exigente.
 
 Hallazgo inesperado: MiniLM y bge-small **sin alinear** recuperan 57%. Las coordenadas se corresponden: la correlación media entre la misma dimensión de ambos modelos es 0.25 (0.003 con dimensiones permutadas). Es compatible con una inicialización común de ambos modelos, pero no lo verificamos. Ese par es más fácil que dos modelos independientes; el par con mpnet (otra arquitectura, otra dimensión) no tiene ese atajo. La representación relativa rinde mal con bge (0.17) y bien con mpnet (0.82); una hipótesis no probada es la anisotropía de bge (cosenos altos entre cualquier par de textos), que aplana los cosenos a las anclas.
+
+## E09: recuperación real entre modelos (BEIR SciFact)
+
+`scripts/beir_retrieval.py`: las 300 consultas de test de SciFact se embeben con el modelo A (all-MiniLM-L6-v2), se mapean al espacio de B y se buscan en el corpus completo (5.183 abstracts) embebido con B. Relevancia de `qrels/test.tsv`. El mapa nunca ve consultas ni etiquetas de relevancia; se ajusta con pares de documentos de dos fuentes:
+
+- **corpus SciFact** (transductivo: el mismo corpus donde se busca, sin consultas);
+- **externo**: NFCorpus de BEIR (3.633 documentos médicos, disjunto de SciFact).
+
+Cada semilla ajusta con un 80% aleatorio de esos pares (5 semillas). Ridge y anclas se eligen con validación interna sobre los pares de ajuste. En la tabla principal, las consultas se embeben sin prefijo de instrucción.
+
+**Con el prefijo de consulta de bge** (`--query-prefix-b "Represent this sentence for searching relevant passages: "`, el que indica su model card; documentos sin prefijo; `retrieval_scifact_minilm_to_bge_prefixed.json`), el techo de bge **baja** de 0.721 a 0.706 de nDCG@10 (Recall@10 de 0.840 a 0.830). Esperábamos que subiera, y no subió. La model card de la v1.5 aclara que sin instrucción la pérdida es leve en general; en SciFact las consultas son afirmaciones científicas, no preguntas, lo que podría explicarlo (no lo probamos). Los métodos mapeados no cambian porque usan consultas de A y corpus de B, que no llevan prefijo. Con el techo con prefijo, el mejor mapeo llega al 90% del techo en lugar del 88%; las conclusiones no cambian.
+
+nDCG@10 (Recall@10 entre paréntesis):
+
+| | MiniLM → bge-small | MiniLM → mpnet |
+|---|---:|---:|
+| Techo: consultas embebidas con B | 0.721 (0.840) | 0.653 (0.790) |
+| Solo A (consultas y corpus con A) | 0.648 (0.788) | 0.648 (0.788) |
+| Piso: A sin alinear contra corpus B | 0.216 (0.323) | n/a (384 vs 768) |
+| Stiefel, ajuste en corpus SciFact | 0.612 (0.780) | **0.577 (0.745)** |
+| Lineal ajustado, corpus SciFact | **0.634 (0.790)** | 0.549 (0.708) |
+| Relativa ajustada, corpus SciFact | 0.115 (0.205) | 0.288 (0.420) |
+| Stiefel, ajuste externo (NFCorpus) | 0.536 (0.695) | **0.482 (0.654)** |
+| Lineal ajustado, externo | 0.544 (0.695) | 0.415 (0.570) |
+| Relativa ajustada, externo | 0.130 (0.228) | 0.212 (0.320) |
+| Control mezclado | ≤ 0.003 | ≤ 0.002 |
+
+Desvíos ≤ 0.01 salvo relativa en bge con ajuste SciFact (± 0.036).
+
+Lectura:
+- Mapear consultas recupera buena parte del techo: con el mejor método, 88% del nDCG@10 del techo en ambos pares con ajuste transductivo, y 74–75% con ajuste externo.
+- **Ningún mapeo supera a usar el modelo A solo** (0.648). En esta tarea, traducir consultas tiene sentido solo si hay que buscar en un índice ya construido con B y no se puede re-embeber el corpus.
+- Stiefel vs lineal depende del par: con mpnet (dimensión y arquitectura distintas) Stiefel gana por 3 puntos (transductivo) y por 7 (externo); con bge el lineal gana por 2 puntos (transductivo) y empatan con ajuste externo (0.536 vs 0.544, dentro de ~1.5 desvíos).
+- Ajustar con un corpus de otro dominio cuesta 8–10 puntos: el mapa aprendido no es universal.
+- La representación relativa queda muy por debajo en todos los casos.

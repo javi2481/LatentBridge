@@ -11,6 +11,7 @@ E04: cuantizar un marco a cuatro bits y retraerlo por SVD. Medir defecto y cosen
 E05: veinte ciclos de rotación, cuantización y retorno. Un operador repetido puede alcanzar un punto fijo; no presumir degradación creciente.
 E06 (opcional, SEMQ ejecutado): calibrar un `Floor` de SEMQ con reconstrucciones nulas simuladas y evaluar identidad, ruido de varias escalas, fila reemplazada, filas desplazadas y vectores aleatorios. Se ejecutó con el SDK real (1.1.0). La parte PMTP (transporte real del tensor original) sigue sin ejecutarse.
 E07: alinear dos espacios de dimensiones distintas con un mapa semi-ortogonal (Stiefel/Procrustes), con regresión lineal ridge sin restricción y con Relative Representations; control con pares mezclados. Ajuste y evaluación en mitades disjuntas. Generador sintético con un parámetro de distorsión (0 = rotación exacta, 1 = transformación no ortogonal, no lineal y con información propia de cada espacio); también acepta embeddings reales emparejados.
+E09: recuperación entre modelos en BEIR SciFact. Consultas de test embebidas con A, mapeadas a B y buscadas en el corpus embebido con B; comparación con techo (B directo), piso (A sin alinear) y A solo. Mapas ajustados con documentos del corpus o de un corpus externo, nunca con consultas ni relevancia.
 E08: reconstrucción aproximada con `Codec.decode` de SEMQ frente a cuantización uniforme, a igualdad de bytes por vector.
 
 ## Hipótesis nuevas (v0.2)

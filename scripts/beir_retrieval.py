@@ -1,0 +1,120 @@
+"""E09: cross-model retrieval on BEIR SciFact (run on your own machine; needs sentence-transformers).
+
+Test queries are embedded with model A, mapped into model B's space and searched in the
+SciFact corpus embedded with B. Maps are fitted on paired document embeddings, never on queries:
+- fit=scifact_corpus: the SciFact corpus itself (transductive: the search corpus, but no queries
+  and no relevance labels are used);
+- fit=external: another public corpus (e.g. BEIR NFCorpus), disjoint from SciFact.
+Each seed fits on a random 80% of the fit pairs (and re-runs the internal tuning split).
+
+    python scripts/beir_retrieval.py downloads/scifact/scifact \
+        --external downloads/nfcorpus/nfcorpus/corpus.jsonl \
+        --model-a sentence-transformers/all-MiniLM-L6-v2 --model-b BAAI/bge-small-en-v1.5 \
+        --cache data/retrieval --output results/retrieval_scifact_minilm_to_bge.json
+"""
+import argparse
+import csv
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from make_embeddings import _revision, _versions  # noqa: E402
+from scifact_texts import to_line  # noqa: E402
+
+
+def read_jsonl(path, text_fn):
+    ids, texts = [], []
+    with open(path, encoding='utf-8') as f:
+        for raw in f:
+            d = json.loads(raw)
+            t = text_fn(d)
+            if t:
+                ids.append(str(d['_id']))
+                texts.append(t)
+    return ids, texts
+
+
+def read_qrels(path):
+    qrels = {}
+    with open(path, encoding='utf-8') as f:
+        for row in csv.DictReader(f, delimiter='\t'):
+            if int(row['score']) > 0:
+                qrels.setdefault(row['query-id'], {})[row['corpus-id']] = int(row['score'])
+    return qrels
+
+
+def embed(name, texts, cache, tag):
+    path = cache / f"{name.replace('/', '__')}__{tag}.npy"
+    if path.exists():
+        return np.load(path)
+    from sentence_transformers import SentenceTransformer
+    emb = SentenceTransformer(name).encode(texts, normalize_embeddings=True, batch_size=64,
+                                           show_progress_bar=True).astype(np.float32)
+    np.save(path, emb)
+    return emb
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('beir_dir', type=Path, help='folder with corpus.jsonl, queries.jsonl, qrels/test.tsv')
+    p.add_argument('--external', type=Path, required=True, help='corpus.jsonl of a disjoint dataset')
+    p.add_argument('--model-a', required=True)
+    p.add_argument('--model-b', required=True)
+    p.add_argument('--cache', type=Path, default=Path('data/retrieval'))
+    p.add_argument('--seeds', type=int, nargs='+', default=[0, 1, 2, 3, 4])
+    p.add_argument('--query-prefix-a', default='', help='instruction prepended to queries for model A')
+    p.add_argument('--query-prefix-b', default='', help='instruction prepended to queries for model B '
+                   '(e.g. bge: "Represent this sentence for searching relevant passages: ")')
+    p.add_argument('--output', type=Path, required=True)
+    args = p.parse_args()
+    from latentbridge.multiseed import summarize
+    from latentbridge.retrieval import evaluate_retrieval
+
+    args.cache.mkdir(parents=True, exist_ok=True)
+    qrels = read_qrels(args.beir_dir / 'qrels' / 'test.tsv')
+    doc_ids, docs = read_jsonl(args.beir_dir / 'corpus.jsonl', to_line)
+    q_ids, queries = read_jsonl(args.beir_dir / 'queries.jsonl', lambda d: ' '.join(d['text'].split()))
+    keep = [i for i, q in enumerate(q_ids) if q in qrels]
+    q_ids, queries = [q_ids[i] for i in keep], [queries[i] for i in keep]
+    _, ext = read_jsonl(args.external, to_line)
+
+    vec = {}
+    prefixes = {'a': args.query_prefix_a, 'b': args.query_prefix_b}
+    for tag, name in (('a', args.model_a), ('b', args.model_b)):
+        pre = prefixes[tag]
+        q_tag = 'scifact_test_queries' + (f'__prefix_{hashlib.sha256(pre.encode()).hexdigest()[:8]}' if pre else '')
+        vec[f'c_{tag}'] = embed(name, docs, args.cache, 'scifact_corpus')
+        vec[f'q_{tag}'] = embed(name, [pre + q for q in queries], args.cache, q_tag)
+        vec[f'x_{tag}'] = embed(name, ext, args.cache, f'external_{args.external.parent.name}')
+
+    fits = {'scifact_corpus': (vec['c_a'], vec['c_b']), 'external': (vec['x_a'], vec['x_b'])}
+    result = {'task': 'E09 cross-model retrieval, BEIR SciFact test split', 'k': 10,
+              'queries': len(q_ids), 'corpus_docs': len(doc_ids), 'external_docs': len(ext),
+              'external_file': str(args.external), 'seeds': args.seeds,
+              'model_a': args.model_a, 'revision_a': _revision(args.model_a), 'dim_a': int(vec['q_a'].shape[1]),
+              'model_b': args.model_b, 'revision_b': _revision(args.model_b), 'dim_b': int(vec['q_b'].shape[1]),
+              'query_prefix_a': args.query_prefix_a, 'query_prefix_b': args.query_prefix_b,
+              'documents_prefix': 'none', 'versions': _versions(), 'fits': {}}
+    for fit_name, (fa, fb) in fits.items():
+        runs = []
+        for s in args.seeds:
+            sub = np.random.default_rng(s).permutation(len(fa))[:int(0.8 * len(fa))]
+            runs.append(evaluate_retrieval(vec['q_a'], vec['q_b'], vec['c_a'], vec['c_b'], fa[sub], fb[sub],
+                                           q_ids, doc_ids, qrels, seed=s))
+        result['fits'][fit_name] = {'summary': summarize(runs),
+                                    'per_seed': [{'ridge': r['ridge'], 'anchors': r['anchors']} for r in runs]}
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
+    for fit_name, f in result['fits'].items():
+        print(f'fit={fit_name}')
+        for k, v in f['summary'].items():
+            if k.endswith(('ndcg_at_10', 'recall_at_10')):
+                print(f"  {k:42s} {v['mean']:.3f} +- {v['std']:.3f}")
+
+
+if __name__ == '__main__':
+    main()
