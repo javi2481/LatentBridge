@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.5.0 (2026-12-05)
+
+Phase 2: audit of the E09 pipeline, corpus compression on real retrieval, and symbolic audit against retrieval impact (#13, #14, #15). PMTP is still not executed.
+
+### Added
+- Independent leak review of E09, byte-identical reproduction from an empty embedding cache, and SHA-256 of every embedding file a run reads (`embedding_files`; `scripts/attach_embedding_hashes.py` backfills the 13 published E09 JSONs only when a rerun reproduces every value) (#13).
+- `embed()` rejects a cache file whose row count does not match the input texts (#13).
+- E08 on BEIR (`latentbridge.compression`, `latentbridge.e08`, `scripts/e08_retrieval.py`): SEMQ vs per-vector-scaled uniform quantization at equal real container bytes, with direct and mapped queries (#14).
+- Audit vs impact (`latentbridge.impact`, `scripts/audit_impact.py`): per-document cross of SEMQ `Floor` and reference-audit flags against isolated top-10 changes, plus joint nDCG@10 deltas (#15).
+
+### Fixed
+- `Codec.decode` returns rows in SEMQ's sorted id order; `compression.semq_roundtrip` restores the original order (#14).
+- Skip the matched uniform level when none fits the SEMQ byte budget (#15).
+
+### Findings (see README "Resultados v0.5")
+- At ~4 bits per coordinate (7.4x smaller than FP32) retrieval barely changes; SEMQ beats uniform at equal bytes in only 1 of 24 comparisons. The large v0.2 gap came from a fixed-range uniform baseline.
+- SEMQ `Floor` over-flags (50–96% of flagged documents change no top-10) and is blind to its own codec: with bins=8 it flags 0 documents while 664 (SciFact) and 717 (NFCorpus) change a top-10.
+- The reference audit misses 82–89% of impactful documents under compression.
+
 ## 0.4.0 (2026-12-05)
 
 Robustness of E09 and a working recipe for the orthonormal map: reverse direction, a second sender, a third dataset, centered maps and a label-free centering choice (#10, #11).

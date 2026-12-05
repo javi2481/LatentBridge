@@ -119,7 +119,7 @@ El control con filas permutadas recuperó 0% de las identidades correctas a top-
 
 **SEMQ con `Floor` (E06, 10 semillas, 256 × 64, `quant` bins=8, 5 reconstrucciones nulas simuladas con ruido 1e-5):** el estado idéntico y el ruido de 1e-6 quedaron dentro del floor en 10/10 semillas. Una fila reemplazada, filas desplazadas, ruido de 1e-3 o mayor y vectores aleatorios quedaron fuera en 10/10. Una reconstrucción nula adicional, no usada para calibrar, quedó dentro en 9/10: con pocas reconstrucciones nulas puede haber falsas alarmas, como advierte la documentación de SEMQ. Ante ruido de 1e-3, SEMQ marcó 203 ± 9 filas y la cuantización uniforme de referencia 82 ± 8: SEMQ es más sensible a cambios chicos.
 
-**Compresión (E08):** con 32 bytes por vector (FP32 ocupa 256), `Codec.decode` de SEMQ reconstruyó con coseno medio 0.9912 ± 0.0003, contra 0.9562 ± 0.0004 de la cuantización uniforme de 4 bits del mismo tamaño. Con 24 bytes, SEMQ obtuvo 0.9806. La recuperación top-1 de identidades sintéticas fue 1.0 en todos los casos, así que esta tarea no discrimina: falta probar con recuperación real (BEIR).
+**Compresión (E08):** con 32 bytes por vector (FP32 ocupa 256), `Codec.decode` de SEMQ reconstruyó con coseno medio 0.9912 ± 0.0003, contra 0.9562 ± 0.0004 de la cuantización uniforme de 4 bits del mismo tamaño. Con 24 bytes, SEMQ obtuvo 0.9806. La recuperación top-1 de identidades sintéticas fue 1.0 en todos los casos, así que esta tarea no discrimina. *Corrección en v0.5:* la uniforme de esta comparación usaba un rango fijo [−1, 1]. Con escala por vector y recuperación real (BEIR), la ventaja de SEMQ casi desaparece (ver "Resultados v0.5").
 
 **Alineación entre espacios (E07, 5 semillas, 2000 pares, 64 → 48 dimensiones, mitad para ajustar y mitad para evaluar):**
 
@@ -178,6 +178,25 @@ Detalle en [results/README.md](results/README.md) (secciones "Fase 1" y "Elecci�
 Con 4 pares en ambas direcciones y un tercer dataset (ArguAna), la rotación pura **colapsa cuando el emisor es anisotrópico** (multilingual-e5-small, coseno medio 0.82): Stiefel queda por debajo del lineal en 12 de 12 condiciones con ese emisor. Centrar antes de rotar (traslación + rotación) lo corrige, y el mapa ortonormal centrado supera al lineal centrado en 17 de 24 condiciones sin perder en ninguna. Traducir sigue sin superar al emisor solo con significancia en ninguna condición. La decisión de centrar se puede tomar sin consultas ni etiquetas (validación interna con documentos): para Stiefel coincide con la mejor opción en 98% de los casos, y el mapa ortonormal resultante supera al lineal en 17 de 24 condiciones sin perder en ninguna.
 
 **Qué significa (v0.4).** La restricción ortonormal funciona como receta si se le agrega una traslación cuando el emisor es anisotrópico, y esa decisión puede tomarse automáticamente sin consultas ni etiquetas. Lo que no cambia: traducir no supera al emisor trabajando en su propio espacio. Límites: 3 modelos, un único emisor anisotrópico, embeddings de oraciones (no estados ocultos de LLM).
+
+## Resultados v0.5 (fase 2, medidos)
+
+Detalle, tablas y comandos en [results/README.md](results/README.md) (secciones "Fase 2"). Receptor multilingual-e5-small, BEIR SciFact y NFCorpus, bootstrap pareado sobre consultas y Holm.
+
+**0. Auditoría previa de E09.** Una revisión independiente no encontró fugas de consultas ni de etiquetas hacia el ajuste. Recalcular los embeddings desde una caché vacía dio archivos idénticos byte a byte y reprodujo cada valor publicado. Los JSON de E09 registran ahora el SHA-256 de cada archivo de embeddings que leen.
+
+**1. Compresión del corpus con recuperación real (E08).** Cada método se compara a igual cantidad de bytes reales escritos en disco:
+- Con ~4 bits por coordenada (~206 bytes por vector, 7,4 veces menos que FP32), la búsqueda casi no cambia. La cuantización uniforme no pierde con significancia en ninguna de 6 condiciones. SEMQ pierde en una (−0.011 nDCG@10). A 5 bits, ninguno de los dos pierde.
+- SEMQ supera a la uniforme a igual tamaño en solo 1 de 24 comparaciones, y solo con compresión agresiva (2 bits).
+- La ventaja grande de SEMQ que se vio en v0.2 venía de una uniforme con rango fijo [−1, 1]. Con una escala por vector, la brecha casi desaparece. Es un resultado negativo para la hipótesis "SEMQ comprime mejor".
+
+**2. Auditoría contra impacto en la búsqueda (pregunta 1).** Para cada documento se cruza si la auditoría lo marca con si su cambio altera algún top-10:
+- SEMQ con `Floor` marca casi todo. Con ruido de 1e-3 o más, o con otro codec, entre el 50% y el 96% de lo que marca no cambia ningún top-10.
+- **Punto ciego:** si el corpus se comprimió con el mismo codec que audita (bins=8), SEMQ no marca ningún documento, aunque 664 (SciFact) y 717 (NFCorpus) cambian un top-10 por sí solos.
+- La auditoría de referencia (4 bits, rango fijo; no es SEMQ) deja sin detectar entre el 82% y el 89% de los documentos que afectan el ranking cuando hay compresión.
+- Que un documento cambie un top-10 no implica que empeore la métrica. A 4 bits, unos 800 documentos cambian algún top-10, pero el nDCG@10 conjunto no baja con significancia.
+
+**Qué significa (v0.5).** La auditoría simbólica sirve para saber, documento por documento, que algo cambió. No sirve para saber qué cambios importan para la búsqueda: marca de más ante cambios chicos y no ve la pérdida de su propio codec. Para conocer el impacto hay que medir sobre la tarea. En compresión, una cuantización uniforme bien escalada rinde casi igual que SEMQ. Límites: un receptor, dos datasets de ~300 consultas, un codec SEMQ (`quant`), `Floor` calibrado con nulos simulados. Todo el transporte sigue siendo el de referencia por memoria compartida: **PMTP sigue sin ejecutarse**.
 
 ## Documentación
 
