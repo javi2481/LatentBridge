@@ -103,7 +103,9 @@ Hallazgo inesperado: MiniLM y bge-small **sin alinear** recuperan 57%. Las coord
 - **corpus SciFact** (transductivo: el mismo corpus donde se busca, sin consultas);
 - **externo**: NFCorpus de BEIR (3.633 documentos médicos, disjunto de SciFact).
 
-Cada semilla ajusta con un 80% aleatorio de esos pares (5 semillas). Ridge y anclas se eligen con validación interna sobre los pares de ajuste. Todas las consultas se embeben sin prefijo de instrucción; bge-small recomienda uno para consultas, así que su techo está probablemente subestimado.
+Cada semilla ajusta con un 80% aleatorio de esos pares (5 semillas). Ridge y anclas se eligen con validación interna sobre los pares de ajuste. En la tabla principal, las consultas se embeben sin prefijo de instrucción.
+
+**Con el prefijo de consulta de bge** (`--query-prefix-b "Represent this sentence for searching relevant passages: "`, el que indica su model card; documentos sin prefijo; `retrieval_scifact_minilm_to_bge_prefixed.json`), el techo de bge **baja** de 0.721 a 0.706 de nDCG@10 (Recall@10 de 0.840 a 0.830). Esperábamos que subiera, y no subió. La model card de la v1.5 aclara que sin instrucción la pérdida es leve en general; en SciFact las consultas son afirmaciones científicas, no preguntas, lo que podría explicarlo (no lo probamos). Los métodos mapeados no cambian porque usan consultas de A y corpus de B, que no llevan prefijo. Con el techo con prefijo, el mejor mapeo llega al 90% del techo en lugar del 88%; las conclusiones no cambian.
 
 nDCG@10 (Recall@10 entre paréntesis):
 

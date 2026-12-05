@@ -14,6 +14,7 @@ Each seed fits on a random 80% of the fit pairs (and re-runs the internal tuning
 """
 import argparse
 import csv
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -65,6 +66,9 @@ def main():
     p.add_argument('--model-b', required=True)
     p.add_argument('--cache', type=Path, default=Path('data/retrieval'))
     p.add_argument('--seeds', type=int, nargs='+', default=[0, 1, 2, 3, 4])
+    p.add_argument('--query-prefix-a', default='', help='instruction prepended to queries for model A')
+    p.add_argument('--query-prefix-b', default='', help='instruction prepended to queries for model B '
+                   '(e.g. bge: "Represent this sentence for searching relevant passages: ")')
     p.add_argument('--output', type=Path, required=True)
     args = p.parse_args()
     from latentbridge.multiseed import summarize
@@ -79,9 +83,12 @@ def main():
     _, ext = read_jsonl(args.external, to_line)
 
     vec = {}
+    prefixes = {'a': args.query_prefix_a, 'b': args.query_prefix_b}
     for tag, name in (('a', args.model_a), ('b', args.model_b)):
+        pre = prefixes[tag]
+        q_tag = 'scifact_test_queries' + (f'__prefix_{hashlib.sha256(pre.encode()).hexdigest()[:8]}' if pre else '')
         vec[f'c_{tag}'] = embed(name, docs, args.cache, 'scifact_corpus')
-        vec[f'q_{tag}'] = embed(name, queries, args.cache, 'scifact_test_queries')
+        vec[f'q_{tag}'] = embed(name, [pre + q for q in queries], args.cache, q_tag)
         vec[f'x_{tag}'] = embed(name, ext, args.cache, f'external_{args.external.parent.name}')
 
     fits = {'scifact_corpus': (vec['c_a'], vec['c_b']), 'external': (vec['x_a'], vec['x_b'])}
@@ -90,7 +97,8 @@ def main():
               'external_file': str(args.external), 'seeds': args.seeds,
               'model_a': args.model_a, 'revision_a': _revision(args.model_a), 'dim_a': int(vec['q_a'].shape[1]),
               'model_b': args.model_b, 'revision_b': _revision(args.model_b), 'dim_b': int(vec['q_b'].shape[1]),
-              'query_prefix': 'none (raw query text for every model)', 'versions': _versions(), 'fits': {}}
+              'query_prefix_a': args.query_prefix_a, 'query_prefix_b': args.query_prefix_b,
+              'documents_prefix': 'none', 'versions': _versions(), 'fits': {}}
     for fit_name, (fa, fb) in fits.items():
         runs = []
         for s in args.seeds:
