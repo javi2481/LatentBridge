@@ -115,3 +115,39 @@ def test_centered_maps_fix_an_anisotropic_sender():
     assert {'stiefel_centered', 'linear_centered'} <= set(built)
     assert run('stiefel_centered') > 0.9
     assert run('stiefel_centered') > run('stiefel') + 0.2
+
+
+def _anisotropic_rotation_pair(seed=4, offset=4.0):
+    from latentbridge.geometry import rows_unit
+    a, b = synthetic_pair(n=1400, dim_a=24, dim_b=24, distortion=0.0, noise=0.05, seed=seed)
+    shift = np.zeros(24)
+    shift[0] = offset
+    return rows_unit(a + shift), b
+
+
+def test_tune_centering_picks_centered_for_anisotropic_sender():
+    from latentbridge.retrieval import tune_centering
+    a, b = _anisotropic_rotation_pair()
+    choice, scores = tune_centering(a[400:], b[400:], 'stiefel', seed=0)
+    assert choice is True
+    assert set(scores) == {'plain', 'centered'} and scores['centered'] > scores['plain']
+
+
+def test_tune_centering_uses_only_the_pairs_it_is_given():
+    from latentbridge.retrieval import tune_centering
+    a, b = _anisotropic_rotation_pair()
+    first = tune_centering(a[400:], b[400:], 'linear', seed=1)
+    a2, b2 = a.copy(), b.copy()
+    a2[:400] = np.random.default_rng(5).normal(size=(400, 24))  # rows never passed in
+    assert tune_centering(a2[400:], b2[400:], 'linear', seed=1) == first
+
+
+def test_build_methods_reports_auto_choices():
+    from latentbridge.retrieval import build_methods
+    a, b = _anisotropic_rotation_pair()
+    built = build_methods(a[:150], b[:150], a[:400], b[:400], a[400:], b[400:], seed=0)
+    assert {'stiefel_auto', 'linear_auto'} <= set(built['methods'])
+    assert built['centering']['stiefel'] is True
+    q_auto, _ = built['methods']['stiefel_auto']
+    q_cent, _ = built['methods']['stiefel_centered']
+    assert np.allclose(q_auto, q_cent)

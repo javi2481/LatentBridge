@@ -9,7 +9,7 @@ Maps are fitted on paired texts that never include the evaluation queries.
 """
 import numpy as np
 
-from .crossmodel import fit_linear, fit_stiefel, tune_anchors, tune_ridge
+from .crossmodel import _inner_split, fit_linear, fit_stiefel, recall, tune_anchors, tune_ridge
 from .geometry import rows_unit
 
 
@@ -55,6 +55,24 @@ def score_run(query_vecs, corpus_vecs, query_ids, doc_ids, qrels, k=10, exclude_
             f'recall_at_{k}': float(np.mean(pq[f'recall_at_{k}'])), 'queries': len(pq['query_ids'])}
 
 
+def tune_centering(fit_a, fit_b, kind, val_frac=0.2, seed=0):
+    """Choose whether to center before mapping, using only the given fit pairs.
+    Criterion: recall@1 of the paired document on an internal validation split (no queries,
+    no relevance labels). kind: 'stiefel' or 'linear'. Returns (center: bool, scores)."""
+    fa, fb, va, vb = _inner_split(rows_unit(fit_a), rows_unit(fit_b), val_frac, seed)
+    scores = {}
+    for name, center in (('plain', False), ('centered', True)):
+        mu_a = fa.mean(axis=0) if center else 0.0
+        mu_b = fb.mean(axis=0) if center else 0.0
+        xa, xb = fa - mu_a, fb - mu_b
+        if kind == 'stiefel':
+            w = fit_stiefel(xa, xb)
+        else:
+            w = fit_linear(xa, xb, tune_ridge(xa, xb, seed=seed)[0])
+        scores[name] = recall((va - mu_a) @ w, vb)
+    return scores['centered'] > scores['plain'], scores  # ties keep the plain map
+
+
 def build_methods(q_a, q_b, c_a, c_b, fit_a, fit_b, seed=0):
     """Return {'methods': {name: (query_vecs, corpus_vecs)}, 'ridge', 'anchors', 'fit_pairs'}."""
     fit_a, fit_b = rows_unit(fit_a), rows_unit(fit_b)
@@ -77,7 +95,12 @@ def build_methods(q_a, q_b, c_a, c_b, fit_a, fit_b, seed=0):
     ridge_c, _ = tune_ridge(ca, cb, seed=seed)
     methods['stiefel_centered'] = ((qa - mu_a) @ fit_stiefel(ca, cb), c_b)
     methods['linear_centered'] = ((qa - mu_a) @ fit_linear(ca, cb, ridge_c), c_b)
-    return {'methods': methods, 'ridge': ridge, 'anchors': anchors, 'fit_pairs': len(fit_a)}
+    # Auto: pick plain or centered per map with tune_centering (fit pairs only).
+    centering = {kind: tune_centering(fit_a, fit_b, kind, seed=seed)[0] for kind in ('stiefel', 'linear')}
+    methods['stiefel_auto'] = methods['stiefel_centered' if centering['stiefel'] else 'stiefel']
+    methods['linear_auto'] = methods['linear_centered' if centering['linear'] else 'linear_tuned']
+    return {'methods': methods, 'ridge': ridge, 'anchors': anchors, 'fit_pairs': len(fit_a),
+            'centering': centering}
 
 
 def evaluate_retrieval(q_a, q_b, c_a, c_b, fit_a, fit_b, query_ids, doc_ids, qrels, seed=0, k=10,
