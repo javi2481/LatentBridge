@@ -6,7 +6,8 @@ Proyecto de investigación aplicada inspirado en [POLYDIM / EinsofOS](https://gi
 
 ## Pregunta de investigación
 
-¿Una auditoría simbólica complementa la verificación geométrica y numérica de tensores transportados por PMTP? ¿Qué cambios detecta, cuáles ignora y cuáles afectan una tarea de recuperación?
+1. ¿Una auditoría simbólica complementa la verificación geométrica y numérica de tensores transportados por PMTP? ¿Qué cambios detecta, cuáles ignora y cuáles afectan una tarea de recuperación?
+2. (Desde v0.2) ¿Un mapeo ortonormal (restricción de Stiefel, la que usa POLYDIM) alcanza para traducir entre los espacios de dos modelos distintos, comparado con un mapeo lineal sin restricción y con Relative Representations?
 
 ```mermaid
 flowchart TD
@@ -22,7 +23,7 @@ flowchart TD
  G --> H
 ```
 
-El tensor original nunca se modifica para auditarlo. La compresión es un experimento separado.
+El tensor original nunca se modifica para auditarlo. La compresión (reconstrucción aproximada con `Codec.decode` de SEMQ) es un experimento separado.
 
 ## Estado del proyecto
 
@@ -32,8 +33,14 @@ El tensor original nunca se modifica para auditarlo. La compresión es un experi
 | Auditoría SHA-256, coseno, diferencia y códigos uniformes | Ejecutado |
 | Procrustes sobre datos sintéticos, evaluación fuera del conjunto de ajuste | Ejecutado |
 | Cuantización uniforme y retracción polar de un marco | Ejecutado |
-| Adaptadores para API real de PMTP y SEMQ | Implementados según documentación pública; no ejecutados |
-| Embeddings reales / estados ocultos de LLM / comunicación multiagente | Pendiente |
+| Adaptador SEMQ (`semq_audit`) contra el SDK real 1.1.0 | **Ejecutado** |
+| Controles SEMQ con `Floor` calibrado desde reconstrucciones nulas simuladas (E06) | **Ejecutado** |
+| Compresión con `Codec.decode` de SEMQ frente a cuantización uniforme (E08) | **Ejecutado** |
+| Repetición con 10 semillas, media y desvío | **Ejecutado** |
+| Alineación entre dos espacios: Stiefel vs lineal vs relativa, datos sintéticos (E07) | **Ejecutado** |
+| Adaptador PMTP | Implementado según documentación pública; **no ejecutado** |
+| E07 con embeddings reales de dos modelos | Soportado (`--emb-a/--emb-b`); **no ejecutado** aquí |
+| Estados ocultos de LLM / comunicación multiagente | Pendiente |
 
 **La cuantización de referencia no es SEMQ, y la memoria compartida de referencia no es PMTP.** No se simula una integración exitosa. El modo `--upstream` falla explícitamente si las dependencias no están disponibles.
 
@@ -47,11 +54,26 @@ source .venv/bin/activate # Linux/macOS; Windows PowerShell: .venv\Scripts\Activ
 python -m pip install -e '.[test]'
 python -m pytest -q
 latentbridge --seed 42 --dim 64 --rows 256 --output results/local.json
+latentbridge --seeds 1 2 3 4 5 --output results/local_multiseed.json
+latentbridge-crossmodel --seeds 0 1 2 --output results/local_crossmodel.json
 ```
 
-El comando ejecuta experimentos con vectores artificiales, no modelos de lenguaje. Los datos se generan localmente y no se utilizan credenciales. Se incluye el resultado obtenido en `results/reference_seed42.json`.
+Los comandos ejecutan experimentos con vectores artificiales, no modelos de lenguaje. Los datos se generan localmente y no se utilizan credenciales. Los resultados obtenidos están en `results/` (ver [results/README.md](results/README.md)).
 
-## Integración real (opcional, pendiente de validación)
+## SEMQ (opcional, investigación no comercial)
+
+```bash
+python -m pip install -e '.[test,semq]'
+python -m pytest -q                      # incluye tests/test_semq_optional.py
+latentbridge --semq --output results/local_semq.json
+latentbridge --seeds 1 2 3 4 5 --semq --output results/local_multiseed_semq.json
+```
+
+## Embeddings reales para E07
+
+`latentbridge-crossmodel --emb-a a.npy --emb-b b.npy` acepta embeddings de dos modelos con las filas emparejadas (mismo texto en la misma fila). Ver [docs/real_embeddings.md](docs/real_embeddings.md) para generarlos localmente. Este entorno no pudo descargar modelos, así que ese modo no se ejecutó todavía.
+
+## Integración PMTP (opcional, pendiente de validación)
 
 Para investigación no comercial y respetando las licencias de terceros:
 
@@ -63,13 +85,30 @@ git clone https://github.com/AGT1973/POLYDIM_EinSof.git ../POLYDIM_EinSof
 PYTHONPATH=../POLYDIM_EinSof latentbridge --upstream --output results/upstream.json
 ```
 
-Registrar los commits upstream y versiones de dependencias antes de comparar. En Windows configurar `PYTHONPATH` mediante PowerShell. El adaptador llama a `PmtpShmBus.publish_tensor/read_tensor/cleanup` y a `Codec.quant/encode` + `diff().as_dict()`. La compatibilidad con la instalación concreta todavía requiere pruebas. No se incluye código de terceros ni se redistribuye SEMQ.
+Registrar los commits upstream y versiones de dependencias antes de comparar. En Windows configurar `PYTHONPATH` mediante PowerShell. El adaptador llama a `PmtpShmBus.publish_tensor/read_tensor/cleanup` y a `Codec.quant/encode` + `diff().as_dict()`. La parte SEMQ ya se ejecutó contra el SDK real; la parte PMTP todavía requiere pruebas. No se incluye código de terceros ni se redistribuye SEMQ.
 
 ## Primer resultado
 
 Con seed 42, 256 vectores y 64 dimensiones, el marco ortonormal original tiene defecto Frobenius ~7.73e-16; cuantizado uniformemente a 4 bits, ~0.614; tras retracción polar, ~3.55e-15. El coseno medio de las columnas reconstruidas respecto del original es ~0.9624. Esto ilustra que corregir la geometría no implica recuperar el contenido original. El experimento es sintético y no evalúa la implementación de Stiefel de Ariel.
 
 El control con filas permutadas recuperó 0% de las identidades correctas a top-1; el alineamiento de una rotación artificial conocida recuperó 100%. La tarea es deliberadamente sencilla: no demuestra conservación semántica de lenguaje.
+
+## Resultados v0.2 (sintéticos, medidos)
+
+**SEMQ con `Floor` (E06, 10 semillas, 256 × 64, `quant` bins=8, 5 reconstrucciones nulas simuladas con ruido 1e-5):** el estado idéntico y el ruido de 1e-6 quedaron dentro del floor en 10/10 semillas. Una fila reemplazada, filas desplazadas, ruido de 1e-3 o mayor y vectores aleatorios quedaron fuera en 10/10. Una reconstrucción nula adicional, no usada para calibrar, quedó dentro en 9/10: con pocas reconstrucciones nulas puede haber falsas alarmas, como advierte la documentación de SEMQ. Ante ruido de 1e-3, SEMQ marcó 203 ± 9 filas y la cuantización uniforme de referencia 82 ± 8: SEMQ es más sensible a cambios chicos.
+
+**Compresión (E08):** con 32 bytes por vector (FP32 ocupa 256), `Codec.decode` de SEMQ reconstruyó con coseno medio 0.9912 ± 0.0003, contra 0.9562 ± 0.0004 de la cuantización uniforme de 4 bits del mismo tamaño. Con 24 bytes, SEMQ obtuvo 0.9806. La recuperación top-1 de identidades sintéticas fue 1.0 en todos los casos, así que esta tarea no discrimina: falta probar con recuperación real (BEIR).
+
+**Alineación entre espacios (E07, 5 semillas, 2000 pares, 64 → 48 dimensiones, mitad para ajustar y mitad para evaluar):**
+
+| Distorsión de B | Stiefel | Lineal libre | Relativa | Control mezclado |
+|---|---:|---:|---:|---:|
+| 0.0 (rotación) | 1.000 | 1.000 | 1.000 | 0.000 |
+| 0.5 | 0.999 | 0.999 | 0.949 | 0.001 |
+| 0.75 | 0.919 | 0.928 | 0.670 | 0.001 |
+| 1.0 | 0.709 ± 0.016 | 0.746 ± 0.022 | 0.455 ± 0.031 | 0.001 |
+
+Recall@1 sobre 1000 pares de evaluación (azar = 0.001). El mapa de Stiefel conserva la ortonormalidad a precisión de máquina (defecto ~1e-14) en todos los niveles, pero eso no impide que su recuperación baje cuando los espacios dejan de diferir por una rotación: **conservar la geometría no equivale a conservar el contenido**. En este generador, la restricción ortonormal cuesta poco frente al mapeo libre. El generador es artificial; con modelos reales el resultado puede ser otro, y para eso existe el modo `--emb-a/--emb-b`.
 
 ## Documentación
 
@@ -78,6 +117,7 @@ El control con filas permutadas recuperó 0% de las identidades correctas a top-
 - [Protocolo experimental y limitaciones](docs/methodology.md)
 - [Resultados de referencia](results/README.md)
 - [Fuentes y licencias](docs/references.md)
+- [Embeddings reales para E07](docs/real_embeddings.md)
 - [Hoja de ruta](docs/roadmap.md)
 - [Reglas para agentes colaboradores](AGENTS.md)
 

@@ -2,6 +2,7 @@
 
 - Ariel H. García Traba, POLYDIM/EinsofOS: https://github.com/AGT1973/POLYDIM_EinSof — ejemplo PmtpShmBus consultado en README (blob a18fc954d564b5ccdfc7495c858a1fd723c2c409). Suite: https://github.com/AGT1973/polydim-suite
 - The SEMQ Group, SDK y contratos de entrada: https://github.com/The-SEMQ-Group/semq — https://docs.thesemqgroup.ai/ — https://github.com/The-SEMQ-Group/semq/blob/main/LICENSE.md
+- SEMQ whitepaper (preprint sin revisión por pares), Zenodo: https://doi.org/10.5281/zenodo.18141590
 - SciPy Procrustes: https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.orthogonal_procrustes.html
 - GeoTorch: https://github.com/Lezcano/geotorch
 - Relative Representations: https://arxiv.org/abs/2209.15430

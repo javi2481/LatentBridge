@@ -15,3 +15,46 @@
 La última condición re-encodea el vector reconstruido; igualdad de códigos no prueba recuperación exacta. La tarea de recuperar un vector artificial entre distractores es sencilla; no representa conocimiento de un LLM. La similitud después de la primera cuantización se estabilizó en ~0.9561 durante veinte ciclos; no se observó degradación acumulativa en esta configuración.
 
 Defecto de ortogonalidad: original 7.73e-16, cuantizado 0.6139, retraído 3.55e-15. Coseno medio de columnas tras retracción: 0.9624. No es un resultado de POLYDIM ni de SEMQ.
+
+# Resultados v0.2
+
+Todos los archivos son salida real de ejecuciones locales con vectores sintéticos (Python 3.13, NumPy/SciPy y SEMQ 1.1.0 desde PyPI; el entorno queda registrado en cada JSON cuando corresponde). No se ejecutó PMTP. 17 tests pasaron con SEMQ instalado; sin SEMQ pasan 14 y los 3 de SEMQ se saltan.
+
+| Archivo | Comando | Contenido |
+|---|---|---|
+| `semq_seed42.json` | `latentbridge --seed 42 --semq` | Experimento de referencia + controles SEMQ con `Floor` + compresión SEMQ |
+| `multiseed_10.json` | `latentbridge --seeds 1 … 10 --semq` | Media, desvío, mínimo y máximo de las métricas en 10 semillas |
+| `crossmodel_synthetic.json` | `latentbridge-crossmodel --seeds 0 1 2 3 4` | E07: Stiefel vs lineal vs relativa por nivel de distorsión |
+
+## SEMQ: controles con `Floor` (10 semillas)
+
+| Caso | Filas cambiadas SEMQ | Dentro del floor | Filas cambiadas, referencia uniforme |
+|---|---:|---:|---:|
+| Idéntico | 0 | 10/10 | 0 |
+| Ruido 1e-6 | 0.4 ± 0.7 | 10/10 | 0.1 ± 0.3 |
+| Reconstrucción nula no usada al calibrar (1e-5) | 4.4 ± 1.7 | 9/10 | 1.1 ± 1.4 |
+| Ruido 1e-3 | 203.4 ± 9.0 | 0/10 | 82.4 ± 8.0 |
+| Ruido 1e-2 | 256 | 0/10 | 252.3 ± 1.3 |
+| Una fila reemplazada | 1 | 0/10 | 1 |
+| Filas desplazadas | 256 | 0/10 | 256 |
+| Aleatorio | 256 | 0/10 | 256 |
+
+El floor se calibró con 5 reconstrucciones nulas **simuladas** (ruido gaussiano 1e-5 sobre el mismo corpus), no con reconstrucciones reales en otro hardware. La falsa alarma en 1 de 10 semillas es coherente con lo que documenta SEMQ (hasta 1/(nulos+1) por chequeo cuando los nulos varían); más reconstrucciones nulas la reducirían.
+
+## Compresión
+
+| Método | Bytes por vector (64 dim) | Coseno medio |
+|---|---:|---:|
+| FP32 | 256 | 1 |
+| SEMQ quant bins=16 | 40 | 0.9943 |
+| SEMQ quant bins=8 | 32 | 0.9912 |
+| SEMQ quant bins=4 | 24 | 0.9806 |
+| Uniforme 8 bits (empaquetado ideal) | 64 | 0.9998 |
+| Uniforme 4 bits (empaquetado ideal) | 32 | 0.9562 |
+| Uniforme 2 bits (empaquetado ideal) | 16 | 0.8012 |
+
+Desvíos ≤ 0.003 en todas las filas. Recall@1 de identidades sintéticas = 1.0 en todos los métodos: esta tarea no discrimina entre ellos.
+
+## E07: alineación entre espacios
+
+Ver la tabla en el README principal y el detalle por método, semilla y recall@10 en `crossmodel_synthetic.json`. El control con pares mezclados queda en el nivel de azar en todos los niveles, lo que confirma que la recuperación medida proviene de los pares correctos.
