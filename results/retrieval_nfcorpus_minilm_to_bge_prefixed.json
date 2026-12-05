@@ -1,0 +1,374 @@
+{
+  "task": "E09 cross-model retrieval, BEIR nfcorpus test split",
+  "dataset": "nfcorpus",
+  "k": 10,
+  "queries": 323,
+  "corpus_docs": 3633,
+  "external_docs": 5183,
+  "external_file": "downloads\\scifact\\scifact\\corpus.jsonl",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "model_a": "sentence-transformers/all-MiniLM-L6-v2",
+  "revision_a": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "dim_a": 384,
+  "model_b": "BAAI/bge-small-en-v1.5",
+  "revision_b": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+  "dim_b": 384,
+  "query_prefix_a": "",
+  "query_prefix_b": "Represent this sentence for searching relevant passages: ",
+  "documents_prefix": "none",
+  "versions": {
+    "python": "3.12.10",
+    "numpy": "2.5.5",
+    "torch": "2.15.0+cpu",
+    "transformers": "5.26.0",
+    "sentence_transformers": "6.3.0"
+  },
+  "fits": {
+    "target_corpus": {
+      "summary": {
+        "anchors": {
+          "mean": 1638.4,
+          "std": 560.8678988852901,
+          "min": 1024.0,
+          "max": 2048.0
+        },
+        "fit_pairs": {
+          "mean": 2906.0,
+          "std": 0.0,
+          "min": 2906.0,
+          "max": 2906.0
+        },
+        "methods.a_native.ndcg_at_10": {
+          "mean": 0.3186323138836697,
+          "std": 0.0,
+          "min": 0.3186323138836697,
+          "max": 0.3186323138836697
+        },
+        "methods.a_native.queries": {
+          "mean": 323.0,
+          "std": 0.0,
+          "min": 323.0,
+          "max": 323.0
+        },
+        "methods.a_native.recall_at_10": {
+          "mean": 0.15892031320875974,
+          "std": 0.0,
+          "min": 0.15892031320875974,
+          "max": 0.15892031320875974
+        },
+        "methods.ceiling_b.ndcg_at_10": {
+          "mean": 0.3436431054762595,
+          "std": 0.0,
+          "min": 0.3436431054762595,
+          "max": 0.3436431054762595
+        },
+        "methods.ceiling_b.queries": {
+          "mean": 323.0,
+          "std": 0.0,
+          "min": 323.0,
+          "max": 323.0
+        },
+        "methods.ceiling_b.recall_at_10": {
+          "mean": 0.16185884404128184,
+          "std": 0.0,
+          "min": 0.16185884404128184,
+          "max": 0.16185884404128184
+        },
+        "methods.floor_unaligned.ndcg_at_10": {
+          "mean": 0.1245665220438816,
+          "std": 1.5515838457795457e-17,
+          "min": 0.12456652204388162,
+          "max": 0.12456652204388162
+        },
+        "methods.floor_unaligned.queries": {
+          "mean": 323.0,
+          "std": 0.0,
+          "min": 323.0,
+          "max": 323.0
+        },
+        "methods.floor_unaligned.recall_at_10": {
+          "mean": 0.04956605713966124,
+          "std": 0.0,
+          "min": 0.04956605713966124,
+          "max": 0.04956605713966124
+        },
+        "methods.linear_tuned.ndcg_at_10": {
+          "mean": 0.2603552318880083,
+          "std": 0.0032052225656160034,
+          "min": 0.25548456578088075,
+          "max": 0.2641463328301829
+        },
+        "methods.linear_tuned.queries": {
+          "mean": 323.0,
+          "std": 0.0,
+          "min": 323.0,
+          "max": 323.0
+        },
+        "methods.linear_tuned.recall_at_10": {
+          "mean": 0.12417487025075422,
+          "std": 0.003747344849291643,
+          "min": 0.11847541848703366,
+          "max": 0.12867421357599523
+        },
+        "methods.relative_tuned.ndcg_at_10": {
+          "mean": 0.1112655571147807,
+          "std": 0.0012736327266069745,
+          "min": 0.10943379836148506,
+          "max": 0.11261700971105476
+        },
+        "methods.relative_tuned.queries": {
+          "mean": 323.0,
+          "std": 0.0,
+          "min": 323.0,
+          "max": 323.0
+        },
+        "methods.relative_tuned.recall_at_10": {
+          "mean": 0.04384414736134044,
+          "std": 0.0023256594665857066,
+          "min": 0.04116707490322817,
+          "max": 0.0465501390786179
+        },
+        "methods.shuffled_control.ndcg_at_10": {
+          "mean": 0.012167453572454134,
+          "std": 0.004024706851119557,
+          "min": 0.007497713735286732,
+          "max": 0.017937289329867632
+        },
+        "methods.shuffled_control.queries": {
+          "mean": 323.0,
+          "std": 0.0,
+          "min": 323.0,
+          "max": 323.0
+        },
+        "methods.shuffled_control.recall_at_10": {
+          "mean": 0.003373486134698169,
+          "std": 0.0013932092815670592,
+          "min": 0.002329127335006204,
+          "max": 0.005779054733295727
+        },
+        "methods.stiefel.ndcg_at_10": {
+          "mean": 0.28327351904630377,
+          "std": 0.0030950504067676168,
+          "min": 0.2780929261133967,
+          "max": 0.2864028608881422
+        },
+        "methods.stiefel.queries": {
+          "mean": 323.0,
+          "std": 0.0,
+          "min": 323.0,
+          "max": 323.0
+        },
+        "methods.stiefel.recall_at_10": {
+          "mean": 0.13263065939776228,
+          "std": 0.0031585445278335244,
+          "min": 0.127415702211787,
+          "max": 0.1355322666351708
+        },
+        "ridge": {
+          "mean": 1e-05,
+          "std": 0.0,
+          "min": 1e-05,
+          "max": 1e-05
+        }
+      },
+      "per_seed": [
+        {
+          "ridge": 1e-05,
+          "anchors": 2048
+        },
+        {
+          "ridge": 1e-05,
+          "anchors": 1024
+        },
+        {
+          "ridge": 1e-05,
+          "anchors": 2048
+        },
+        {
+          "ridge": 1e-05,
+          "anchors": 2048
+        },
+        {
+          "ridge": 1e-05,
+          "anchors": 1024
+        }
+      ]
+    },
+    "external": {
+      "summary": {
+        "anchors": {
+          "mean": 1241.6,
+          "std": 833.9669058182104,
+          "min": 64.0,
+          "max": 2048.0
+        },
+        "fit_pairs": {
+          "mean": 4146.0,
+          "std": 0.0,
+          "min": 4146.0,
+          "max": 4146.0
+        },
+        "methods.a_native.ndcg_at_10": {
+          "mean": 0.3186323138836697,
+          "std": 0.0,
+          "min": 0.3186323138836697,
+          "max": 0.3186323138836697
+        },
+        "methods.a_native.queries": {
+          "mean": 323.0,
+          "std": 0.0,
+          "min": 323.0,
+          "max": 323.0
+        },
+        "methods.a_native.recall_at_10": {
+          "mean": 0.15892031320875974,
+          "std": 0.0,
+          "min": 0.15892031320875974,
+          "max": 0.15892031320875974
+        },
+        "methods.ceiling_b.ndcg_at_10": {
+          "mean": 0.3436431054762595,
+          "std": 0.0,
+          "min": 0.3436431054762595,
+          "max": 0.3436431054762595
+        },
+        "methods.ceiling_b.queries": {
+          "mean": 323.0,
+          "std": 0.0,
+          "min": 323.0,
+          "max": 323.0
+        },
+        "methods.ceiling_b.recall_at_10": {
+          "mean": 0.16185884404128184,
+          "std": 0.0,
+          "min": 0.16185884404128184,
+          "max": 0.16185884404128184
+        },
+        "methods.floor_unaligned.ndcg_at_10": {
+          "mean": 0.1245665220438816,
+          "std": 1.5515838457795457e-17,
+          "min": 0.12456652204388162,
+          "max": 0.12456652204388162
+        },
+        "methods.floor_unaligned.queries": {
+          "mean": 323.0,
+          "std": 0.0,
+          "min": 323.0,
+          "max": 323.0
+        },
+        "methods.floor_unaligned.recall_at_10": {
+          "mean": 0.04956605713966124,
+          "std": 0.0,
+          "min": 0.04956605713966124,
+          "max": 0.04956605713966124
+        },
+        "methods.linear_tuned.ndcg_at_10": {
+          "mean": 0.22785891121005636,
+          "std": 0.002963100054467655,
+          "min": 0.22391095759416163,
+          "max": 0.23209903166083368
+        },
+        "methods.linear_tuned.queries": {
+          "mean": 323.0,
+          "std": 0.0,
+          "min": 323.0,
+          "max": 323.0
+        },
+        "methods.linear_tuned.recall_at_10": {
+          "mean": 0.10584591247477178,
+          "std": 0.002440712549511832,
+          "min": 0.10301871155949639,
+          "max": 0.10922757683978612
+        },
+        "methods.relative_tuned.ndcg_at_10": {
+          "mean": 0.07774554125777139,
+          "std": 0.014082259642086661,
+          "min": 0.05295512180922046,
+          "max": 0.08622962420883022
+        },
+        "methods.relative_tuned.queries": {
+          "mean": 323.0,
+          "std": 0.0,
+          "min": 323.0,
+          "max": 323.0
+        },
+        "methods.relative_tuned.recall_at_10": {
+          "mean": 0.028104865502852867,
+          "std": 0.0055467254814447215,
+          "min": 0.018191813989497072,
+          "max": 0.03097479348027166
+        },
+        "methods.shuffled_control.ndcg_at_10": {
+          "mean": 0.00983267757222399,
+          "std": 0.0030949623353944593,
+          "min": 0.006563028530179425,
+          "max": 0.014936416350016166
+        },
+        "methods.shuffled_control.queries": {
+          "mean": 323.0,
+          "std": 0.0,
+          "min": 323.0,
+          "max": 323.0
+        },
+        "methods.shuffled_control.recall_at_10": {
+          "mean": 0.002344549234879344,
+          "std": 0.0005888334021466309,
+          "min": 0.001664505719466422,
+          "max": 0.0031605062206171357
+        },
+        "methods.stiefel.ndcg_at_10": {
+          "mean": 0.24895935795063492,
+          "std": 0.001661521622895897,
+          "min": 0.24651318598855254,
+          "max": 0.25055167541025214
+        },
+        "methods.stiefel.queries": {
+          "mean": 323.0,
+          "std": 0.0,
+          "min": 323.0,
+          "max": 323.0
+        },
+        "methods.stiefel.recall_at_10": {
+          "mean": 0.12278989904893858,
+          "std": 0.003391285350259981,
+          "min": 0.11940889651404393,
+          "max": 0.12744388295770936
+        },
+        "ridge": {
+          "mean": 1e-05,
+          "std": 0.0,
+          "min": 1e-05,
+          "max": 1e-05
+        }
+      },
+      "per_seed": [
+        {
+          "ridge": 1e-05,
+          "anchors": 64
+        },
+        {
+          "ridge": 1e-05,
+          "anchors": 2048
+        },
+        {
+          "ridge": 1e-05,
+          "anchors": 2048
+        },
+        {
+          "ridge": 1e-05,
+          "anchors": 1024
+        },
+        {
+          "ridge": 1e-05,
+          "anchors": 1024
+        }
+      ]
+    }
+  }
+}

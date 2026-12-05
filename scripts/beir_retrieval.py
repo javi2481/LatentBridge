@@ -1,10 +1,10 @@
-"""E09: cross-model retrieval on BEIR SciFact (run on your own machine; needs sentence-transformers).
+"""E09: cross-model retrieval on a BEIR dataset (run on your own machine; needs sentence-transformers).
 
 Test queries are embedded with model A, mapped into model B's space and searched in the
-SciFact corpus embedded with B. Maps are fitted on paired document embeddings, never on queries:
-- fit=scifact_corpus: the SciFact corpus itself (transductive: the search corpus, but no queries
-  and no relevance labels are used);
-- fit=external: another public corpus (e.g. BEIR NFCorpus), disjoint from SciFact.
+BEIR corpus (e.g. SciFact, NFCorpus) embedded with B. Maps are fitted on paired document embeddings, never on queries:
+- fit=target_corpus: the searched corpus itself (transductive: the search corpus, but no queries
+  and no relevance labels are used; called scifact_corpus in the first SciFact results);
+- fit=external: another public corpus, disjoint from the target dataset.
 Each seed fits on a random 80% of the fit pairs (and re-runs the internal tuning split).
 
     python scripts/beir_retrieval.py downloads/scifact/scifact \
@@ -83,16 +83,17 @@ def main():
     _, ext = read_jsonl(args.external, to_line)
 
     vec = {}
+    ds = args.beir_dir.name  # cache tags must depend on the dataset
     prefixes = {'a': args.query_prefix_a, 'b': args.query_prefix_b}
     for tag, name in (('a', args.model_a), ('b', args.model_b)):
         pre = prefixes[tag]
-        q_tag = 'scifact_test_queries' + (f'__prefix_{hashlib.sha256(pre.encode()).hexdigest()[:8]}' if pre else '')
-        vec[f'c_{tag}'] = embed(name, docs, args.cache, 'scifact_corpus')
+        q_tag = f'{ds}_test_queries' + (f'__prefix_{hashlib.sha256(pre.encode()).hexdigest()[:8]}' if pre else '')
+        vec[f'c_{tag}'] = embed(name, docs, args.cache, f'{ds}_corpus')
         vec[f'q_{tag}'] = embed(name, [pre + q for q in queries], args.cache, q_tag)
         vec[f'x_{tag}'] = embed(name, ext, args.cache, f'external_{args.external.parent.name}')
 
-    fits = {'scifact_corpus': (vec['c_a'], vec['c_b']), 'external': (vec['x_a'], vec['x_b'])}
-    result = {'task': 'E09 cross-model retrieval, BEIR SciFact test split', 'k': 10,
+    fits = {'target_corpus': (vec['c_a'], vec['c_b']), 'external': (vec['x_a'], vec['x_b'])}
+    result = {'task': f'E09 cross-model retrieval, BEIR {ds} test split', 'dataset': ds, 'k': 10,
               'queries': len(q_ids), 'corpus_docs': len(doc_ids), 'external_docs': len(ext),
               'external_file': str(args.external), 'seeds': args.seeds,
               'model_a': args.model_a, 'revision_a': _revision(args.model_a), 'dim_a': int(vec['q_a'].shape[1]),
