@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- E09 phase 1: configurable `bootstrap_e09.py` (`configs/e09_phase1.json`), reverse direction and a second sender (4 independent pairs), ArguAna as third dataset (24 conditions).
+- `--ignore-identical-ids` (BEIR behaviour for ArguAna) and query-free transductive fits (`fit_mask`).
+- `stiefel_centered` and `linear_centered` methods (subtract the sender fit mean before mapping).
+
+### Findings
+- Pure Stiefel collapses with an anisotropic sender (multilingual-e5-small); centering fixes it. Centered Stiefel beats centered linear in 17 of 24 conditions, never significantly worse.
+- No mapping beats the sender alone with significance in any of 24 conditions.
+
 ## 0.3.0 (2026-12-05)
 
 Real-embedding evaluation of the Stiefel (orthonormal) cross-model map. All results are measured locally; PMTP is still not executed.

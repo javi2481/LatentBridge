@@ -26,9 +26,15 @@ def recall_at_k(ranked, relevant, k=10):
     return len(rel & set(ranked[:k])) / len(rel) if rel else 0.0
 
 
-def per_query_scores(query_vecs, corpus_vecs, query_ids, doc_ids, qrels, k=10):
-    """nDCG@k and Recall@k per query (cosine ranking), for queries present in qrels."""
+def per_query_scores(query_vecs, corpus_vecs, query_ids, doc_ids, qrels, k=10, exclude_same_id=False):
+    """nDCG@k and Recall@k per query (cosine ranking), for queries present in qrels.
+    exclude_same_id: drop the document whose id equals the query id (BEIR ignore_identical_ids, e.g. ArguAna)."""
     scores = rows_unit(query_vecs) @ rows_unit(corpus_vecs).T
+    if exclude_same_id:
+        pos = {d: j for j, d in enumerate(doc_ids)}
+        for qi, qid in enumerate(query_ids):
+            if qid in pos:
+                scores[qi, pos[qid]] = -np.inf
     top = np.argsort(-scores, axis=1, kind='stable')[:, :k]
     kept, nd, rc = [], [], []
     for qi, qid in enumerate(query_ids):
@@ -42,9 +48,9 @@ def per_query_scores(query_vecs, corpus_vecs, query_ids, doc_ids, qrels, k=10):
     return {'query_ids': kept, f'ndcg_at_{k}': np.array(nd), f'recall_at_{k}': np.array(rc)}
 
 
-def score_run(query_vecs, corpus_vecs, query_ids, doc_ids, qrels, k=10):
+def score_run(query_vecs, corpus_vecs, query_ids, doc_ids, qrels, k=10, exclude_same_id=False):
     """Mean nDCG@k and Recall@k over queries present in qrels (cosine ranking)."""
-    pq = per_query_scores(query_vecs, corpus_vecs, query_ids, doc_ids, qrels, k)
+    pq = per_query_scores(query_vecs, corpus_vecs, query_ids, doc_ids, qrels, k, exclude_same_id)
     return {f'ndcg_at_{k}': float(np.mean(pq[f'ndcg_at_{k}'])),
             f'recall_at_{k}': float(np.mean(pq[f'recall_at_{k}'])), 'queries': len(pq['query_ids'])}
 
@@ -63,14 +69,31 @@ def build_methods(q_a, q_b, c_a, c_b, fit_a, fit_b, seed=0):
     methods['linear_tuned'] = (qa @ fit_linear(fit_a, fit_b, ridge), c_b)
     methods['relative_tuned'] = (qa @ fit_a[:anchors].T, rows_unit(c_b) @ fit_b[:anchors].T)
     methods['shuffled_control'] = (qa @ fit_stiefel(fit_a, shuffled), c_b)
+    # Centered variants: subtract the sender's fit mean (and fit on centered pairs) before mapping.
+    # A pure rotation keeps a large shared offset of an anisotropic sender, which becomes a
+    # per-document bias in the receiver space; translation + rotation removes it.
+    mu_a, mu_b = fit_a.mean(axis=0), fit_b.mean(axis=0)
+    ca, cb = fit_a - mu_a, fit_b - mu_b
+    ridge_c, _ = tune_ridge(ca, cb, seed=seed)
+    methods['stiefel_centered'] = ((qa - mu_a) @ fit_stiefel(ca, cb), c_b)
+    methods['linear_centered'] = ((qa - mu_a) @ fit_linear(ca, cb, ridge_c), c_b)
     return {'methods': methods, 'ridge': ridge, 'anchors': anchors, 'fit_pairs': len(fit_a)}
 
 
-def evaluate_retrieval(q_a, q_b, c_a, c_b, fit_a, fit_b, query_ids, doc_ids, qrels, seed=0, k=10):
+def evaluate_retrieval(q_a, q_b, c_a, c_b, fit_a, fit_b, query_ids, doc_ids, qrels, seed=0, k=10,
+                       exclude_same_id=False):
     """q_*: queries embedded by A/B; c_*: corpus by A/B; fit_*: paired training texts by A/B."""
     built = build_methods(q_a, q_b, c_a, c_b, fit_a, fit_b, seed)
-    out = {name: score_run(q, c, query_ids, doc_ids, qrels, k) for name, (q, c) in built['methods'].items()}
+    out = {name: score_run(q, c, query_ids, doc_ids, qrels, k, exclude_same_id)
+           for name, (q, c) in built['methods'].items()}
     return {'methods': out, 'ridge': built['ridge'], 'anchors': built['anchors'], 'fit_pairs': built['fit_pairs']}
+
+
+def fit_mask(doc_ids, query_ids):
+    """Boolean mask over the corpus: False for documents that are also evaluation queries,
+    so a transductive map is never fitted on query texts."""
+    qs = set(query_ids)
+    return np.array([d not in qs for d in doc_ids])
 
 
 def paired_bootstrap(diff, n_boot=10000, seed=0):

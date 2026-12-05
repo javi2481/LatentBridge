@@ -76,10 +76,12 @@ def main():
                    '(e.g. bge: "Represent this sentence for searching relevant passages: ")')
     p.add_argument('--doc-prefix-a', default='', help='prepended to corpus and external documents for model A')
     p.add_argument('--doc-prefix-b', default='', help='prepended to documents for model B (e.g. e5: "passage: ")')
+    p.add_argument('--ignore-identical-ids', action='store_true',
+                   help='exclude the document whose id equals the query id from ranking (BEIR default for ArguAna)')
     p.add_argument('--output', type=Path, required=True)
     args = p.parse_args()
     from latentbridge.multiseed import summarize
-    from latentbridge.retrieval import evaluate_retrieval
+    from latentbridge.retrieval import evaluate_retrieval, fit_mask
 
     args.cache.mkdir(parents=True, exist_ok=True)
     qrels = read_qrels(args.beir_dir / 'qrels' / 'test.tsv')
@@ -99,10 +101,13 @@ def main():
         vec[f'x_{tag}'] = embed(name, [dp + d for d in ext], args.cache,
                                 _tag(f'external_{args.external.parent.name}', dp))
 
-    fits = {'target_corpus': (vec['c_a'], vec['c_b']), 'external': (vec['x_a'], vec['x_b'])}
+    mask = fit_mask(doc_ids, q_ids)  # never fit a transductive map on documents that are test queries
+    fits = {'target_corpus': (vec['c_a'][mask], vec['c_b'][mask]), 'external': (vec['x_a'], vec['x_b'])}
     result = {'task': f'E09 cross-model retrieval, BEIR {ds} test split', 'dataset': ds, 'k': 10,
               'queries': len(q_ids), 'corpus_docs': len(doc_ids), 'external_docs': len(ext),
               'external_file': str(args.external), 'seeds': args.seeds,
+              'ignore_identical_ids': args.ignore_identical_ids,
+              'target_fit_docs_excluded_as_queries': int((~mask).sum()),
               'model_a': args.model_a, 'revision_a': _revision(args.model_a), 'dim_a': int(vec['q_a'].shape[1]),
               'model_b': args.model_b, 'revision_b': _revision(args.model_b), 'dim_b': int(vec['q_b'].shape[1]),
               'query_prefix_a': args.query_prefix_a, 'query_prefix_b': args.query_prefix_b,
@@ -112,7 +117,8 @@ def main():
         for s in args.seeds:
             sub = np.random.default_rng(s).permutation(len(fa))[:int(0.8 * len(fa))]
             runs.append(evaluate_retrieval(vec['q_a'], vec['q_b'], vec['c_a'], vec['c_b'], fa[sub], fb[sub],
-                                           q_ids, doc_ids, qrels, seed=s))
+                                           q_ids, doc_ids, qrels, seed=s,
+                                           exclude_same_id=args.ignore_identical_ids))
         result['fits'][fit_name] = {'summary': summarize(runs),
                                     'per_seed': [{'ridge': r['ridge'], 'anchors': r['anchors']} for r in runs]}
     args.output.parent.mkdir(parents=True, exist_ok=True)

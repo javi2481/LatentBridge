@@ -78,3 +78,40 @@ def test_build_methods_names():
             'shuffled_control'} <= set(m['methods'])
     q, c = m['methods']['stiefel']
     assert q.shape == (20, 16) and c.shape == (100, 16)
+
+
+def test_exclude_same_id_removes_the_query_document_from_ranking():
+    from latentbridge.retrieval import per_query_scores
+    q = np.array([[1.0, 0.0]])
+    c = np.array([[1.0, 0.0], [0.9, 0.1], [0.0, 1.0]])  # doc 'q0' is the query itself
+    qrels = {'q0': {'d1': 1}}
+    plain = per_query_scores(q, c, ['q0'], ['q0', 'd1', 'd2'], qrels, k=1)
+    excl = per_query_scores(q, c, ['q0'], ['q0', 'd1', 'd2'], qrels, k=1, exclude_same_id=True)
+    assert plain['ndcg_at_1'][0] == 0.0 and excl['ndcg_at_1'][0] == 1.0
+
+
+def test_fit_mask_drops_documents_that_are_queries():
+    from latentbridge.retrieval import fit_mask
+    mask = fit_mask(['a', 'q1', 'b', 'q2'], ['q1', 'q2', 'q3'])
+    assert mask.tolist() == [True, False, True, False]
+
+
+def test_centered_maps_fix_an_anisotropic_sender():
+    """A rotation pair where A carries a large shared offset (high mean cosine): plain Stiefel
+    turns the offset into a per-document bias; centering before rotating removes it."""
+    from latentbridge.retrieval import build_methods
+    from latentbridge.geometry import rows_unit
+    a, b = synthetic_pair(n=1400, dim_a=24, dim_b=24, distortion=0.0, noise=0.05, seed=4)
+    offset = np.zeros(24)
+    offset[0] = 4.0
+    a = rows_unit(a + offset)  # anisotropic sender
+    corpus, fit = slice(0, 400), slice(400, 1400)
+    q_a, q_b = a[corpus][:150], b[corpus][:150]
+    qids = [f'q{i}' for i in range(150)]
+    dids = [f'd{i}' for i in range(400)]
+    qrels = {f'q{i}': {f'd{i}': 1} for i in range(150)}
+    built = build_methods(q_a, q_b, a[corpus], b[corpus], a[fit], b[fit], seed=0)['methods']
+    run = lambda m: score_run(*built[m], qids, dids, qrels)['ndcg_at_10']
+    assert {'stiefel_centered', 'linear_centered'} <= set(built)
+    assert run('stiefel_centered') > 0.9
+    assert run('stiefel_centered') > run('stiefel') + 0.2

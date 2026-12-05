@@ -223,3 +223,56 @@ Lectura:
 - En el par independiente (me5), Stiefel gana con significancia en NFCorpus pero no en SciFact (intervalos que tocan el cero).
 - **Traducir contra usar el modelo A solo:** Stiefel queda significativamente por debajo de A en las 12 condiciones (Holm < 0.005), y el lineal en 11 de 12 (la excepción, MiniLM→bge en SciFact con ajuste en el corpus, no es significativa: −0.015 [−0.046, +0.015]). El resultado negativo se sostiene.
 - Límites: el bootstrap toma las consultas como la fuente de variación; la variación por semilla del mapa se promedia, no se modela. Son 300–323 consultas por dataset y un solo emisor (MiniLM).
+
+## Fase 1: robustez de E09 (más pares, dirección inversa, ArguAna, mapas centrados)
+
+`scripts/bootstrap_e09.py --config configs/e09_phase1.json` → `bootstrap_e09_phase1.json`. 4 pares independientes en ambas direcciones (MiniLM ↔ multilingual-e5-small, mpnet ↔ multilingual-e5-small) × 3 datasets (SciFact, NFCorpus, **ArguAna**) × 2 ajustes = 24 condiciones; bootstrap pareado sobre consultas, Holm sobre las 24. La configuración por defecto sigue reproduciendo `bootstrap_e09.json` exactamente.
+
+**ArguAna:** 8.674 documentos y 1.406 consultas. 1.298 consultas también están en el corpus con el mismo id; como hace BEIR (`ignore_identical_ids`), ese documento se excluye del ranking (`--ignore-identical-ids`), y los documentos que son consultas se excluyen siempre del ajuste transductivo (en SciFact y NFCorpus no hay solapamiento: resultados idénticos). Corpus externo: SciFact. Controles mezclados ≤ 0.001 (`retrieval_arguana_*.json`). Techo de MiniLM 0.499, en línea con lo publicado.
+
+**Hallazgo: la rotación pura colapsa cuando el emisor es anisotrópico.** multilingual-e5-small tiene coseno medio 0.82 entre documentos cualesquiera (MiniLM: 0.145). Rotar conserva esa componente común, que en el espacio receptor se vuelve un sesgo por documento: con Stiefel puro, me5 → MiniLM en SciFact, un mismo documento aparece en el top-10 de 189 de 300 consultas (nDCG 0.108; con ajuste externo, 0.013). Agregamos `stiefel_centered` (restar la media del emisor calculada con los pares de ajuste, luego rotar: traslación + rotación) y, para comparar en igualdad, `linear_centered` (ridge con intercepto).
+
+nDCG@10 (promedio por consulta sobre 5 semillas). S = Stiefel, L = lineal ajustado, Sc/Lc = centrados.
+
+| Dataset | Par | Ajuste | Techo | Emisor solo | S | L | Sc | Lc |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| SciFact | MiniLM→me5 | corpus | 0.681 | 0.648 | 0.510 | 0.499 | 0.471 | 0.413 |
+| SciFact | MiniLM→me5 | externo | 0.681 | 0.648 | 0.353 | 0.327 | 0.296 | 0.243 |
+| SciFact | me5→MiniLM | corpus | 0.648 | 0.681 | 0.108 | 0.493 | 0.522 | 0.443 |
+| SciFact | me5→MiniLM | externo | 0.648 | 0.681 | 0.013 | 0.337 | 0.326 | 0.294 |
+| SciFact | mpnet→me5 | corpus | 0.681 | 0.653 | 0.562 | 0.548 | 0.535 | 0.486 |
+| SciFact | mpnet→me5 | externo | 0.681 | 0.653 | 0.402 | 0.368 | 0.345 | 0.288 |
+| SciFact | me5→mpnet | corpus | 0.653 | 0.681 | 0.112 | 0.486 | 0.542 | 0.437 |
+| SciFact | me5→mpnet | externo | 0.653 | 0.681 | 0.012 | 0.263 | 0.357 | 0.293 |
+| NFCorpus | MiniLM→me5 | corpus | 0.311 | 0.319 | 0.231 | 0.207 | 0.190 | 0.172 |
+| NFCorpus | MiniLM→me5 | externo | 0.311 | 0.319 | 0.161 | 0.140 | 0.141 | 0.110 |
+| NFCorpus | me5→MiniLM | corpus | 0.319 | 0.311 | 0.074 | 0.210 | 0.191 | 0.176 |
+| NFCorpus | me5→MiniLM | externo | 0.319 | 0.311 | 0.031 | 0.160 | 0.150 | 0.146 |
+| NFCorpus | mpnet→me5 | corpus | 0.311 | 0.333 | 0.253 | 0.212 | 0.207 | 0.178 |
+| NFCorpus | mpnet→me5 | externo | 0.311 | 0.333 | 0.193 | 0.148 | 0.176 | 0.126 |
+| NFCorpus | me5→mpnet | corpus | 0.333 | 0.311 | 0.061 | 0.226 | 0.213 | 0.190 |
+| NFCorpus | me5→mpnet | externo | 0.333 | 0.311 | 0.036 | 0.177 | 0.185 | 0.171 |
+| ArguAna | MiniLM→me5 | corpus | 0.414 | 0.499 | 0.440 | 0.359 | 0.423 | 0.406 |
+| ArguAna | MiniLM→me5 | externo | 0.414 | 0.499 | 0.237 | 0.188 | 0.230 | 0.199 |
+| ArguAna | me5→MiniLM | corpus | 0.499 | 0.414 | 0.041 | 0.410 | 0.429 | 0.424 |
+| ArguAna | me5→MiniLM | externo | 0.499 | 0.414 | 0.002 | 0.154 | 0.181 | 0.177 |
+| ArguAna | mpnet→me5 | corpus | 0.414 | 0.466 | 0.444 | 0.400 | 0.426 | 0.433 |
+| ArguAna | mpnet→me5 | externo | 0.414 | 0.466 | 0.242 | 0.149 | 0.230 | 0.165 |
+| ArguAna | me5→mpnet | corpus | 0.466 | 0.414 | 0.069 | 0.400 | 0.423 | 0.410 |
+| ArguAna | me5→mpnet | externo | 0.466 | 0.414 | 0.005 | 0.108 | 0.156 | 0.140 |
+
+Comparaciones con significancia (Holm < 0.05 sobre 24 condiciones):
+
+| Comparación | Emisor isotrópico (MiniLM, mpnet; 12) | Emisor anisotrópico (me5; 12) |
+|---|---|---|
+| Stiefel puro − lineal | + en 8, − en 0 (SciFact no significativo) | **− en 12** (colapso) |
+| Stiefel centrado − Stiefel puro | + en 0, − en 12 (−0.007 a −0.057) | **+ en 12** (+0.117 a +0.430) |
+| Stiefel centrado − lineal centrado | + en 11, − en 0 | + en 6, − en 0 |
+| Mejor mapa ortonormal − emisor solo | − en 12 | − en 10; 2 no significativas a favor del mapa (ArguAna, ajuste en el corpus: +0.015 y +0.010) |
+
+Lectura:
+- **"Stiefel iguala o mejora al lineal" (v0.3) vale solo para emisores isotrópicos.** Con un emisor anisotrópico, la rotación pura es el peor método por lejos. La restricción ortonormal necesita un paso previo de centrado (traslación); con él, el mapa ortonormal vuelve a ser el mejor en su familia: Stiefel centrado supera al lineal centrado en 17 de 24 condiciones y nunca pierde con significancia.
+- **No hay una receta única:** centrar ayuda mucho con el emisor anisotrópico y perjudica un poco con los isotrópicos. Elegir entre las dos variantes con validación interna es el paso obvio siguiente (no hecho).
+- **Traducir sigue sin superar al emisor solo con significancia en ninguna condición.** Las únicas dos excepciones numéricas aparecen en ArguAna cuando el receptor (MiniLM, mpnet) es mejor que el emisor (me5) en esa tarea.
+- En ArguAna, MiniLM → me5 con Stiefel (0.440) supera al propio techo de me5 (0.414): el receptor no es necesariamente un techo cuando el emisor es mejor en la tarea.
+- Límites: me5 usa `query: ` / `passage: ` también en ArguAna; su model card sugiere `query: ` en ambos lados para tareas simétricas, así que su techo allí podría estar subestimado (no probado). Solo 3 modelos; un único emisor anisotrópico.
