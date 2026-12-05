@@ -351,7 +351,7 @@ Pérdidas significativas frente a FP32 (nDCG@10, Holm < 0.05; 6 condiciones = 2 
 **SEMQ − uniforme a igual tamaño:** significativo en 1 de 24 comparaciones (NFCorpus directo, 2 bits: +0.021 nDCG, +0.016 Recall@10). Sin corregir, el intervalo excluye el cero en 7 de 24 casos, siempre a favor de SEMQ y siempre a 2–3 bits (+0.009 a +0.031); a 4–5 bits las diferencias son de ±0.003.
 
 Lectura:
-- **Con ~4 bits por coordenada (7,4 veces menos que FP32) la búsqueda no cambia de forma detectable**, ni con consultas directas ni traducidas. A 5 bits, nada.
+- **Con ~4 bits por coordenada (7,4 veces menos que FP32) la búsqueda casi no cambia**, con consultas directas o traducidas: la uniforme no pierde con significancia en ninguna de las 6 condiciones y SEMQ en 1 (SciFact, consultas traducidas con ajuste en el corpus: −0.011). A 5 bits, ninguno pierde.
 - **La ventaja de SEMQ sobre una cuantización uniforme bien hecha es chica y solo aparece en compresión agresiva.** En v0.2 (sintético) SEMQ parecía mucho mejor (coseno 0.991 contra 0.956), pero esa comparación usaba una uniforme con rango fijo [−1, 1], que desperdicia niveles en alta dimensión. Con escala por vector la brecha casi desaparece. Resultado negativo para la hipótesis "SEMQ comprime mejor".
 - Traducir las consultas no vuelve más frágil a la compresión: las pérdidas en los modos mapeados son del mismo orden.
 - El control con filas mezcladas cae a cero: la métrica depende de que cada vector corresponda a su documento.
