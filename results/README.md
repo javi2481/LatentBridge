@@ -315,3 +315,45 @@ Lectura:
 **Reproducción desde caché vacía** de `retrieval_scifact_minilm_to_me5.json`: se recalcularon los 6 archivos de embeddings (MiniLM y multilingual-e5-small; corpus, consultas y corpus externo NFCorpus) en una carpeta vacía, con las mismas revisiones de los modelos. **Los 6 salen idénticos byte a byte** a los de la caché, y el JSON reproduce **cada valor** publicado (0 diferencias; el script actual agrega además las variantes centradas y automáticas). Resultado: `repro_retrieval_scifact_minilm_to_me5.json`.
 
 **SHA-256 de los embeddings.** `beir_retrieval.py`, `bootstrap_e09.py` y los experimentos nuevos escriben `embedding_files`: por archivo, SHA-256, filas, dimensión y un digest de los textos de entrada. A los 13 JSON de E09 ya publicados se les agregó ese bloque con `scripts/attach_embedding_hashes.py`, que **solo escribe si una re-ejecución desde esos archivos reproduce cada número del JSON**. Se reprodujeron los 13; las únicas diferencias fueron de nombres en los archivos más viejos (el ajuste `scifact_corpus` hoy se llama `target_corpus`; textos descriptivos como `task` o `query_prefix`), que se compararon con renombre o se excluyeron explícitamente.
+
+## Fase 2, punto 1: E08 con recuperación real (compresión del corpus)
+
+`scripts/e08_retrieval.py` → `e08_retrieval.json` (requiere SEMQ, opcional y no comercial). Receptor: multilingual-e5-small. Se comprime **solo el corpus** guardado; las consultas quedan en FP32. Tres modos de consulta contra el mismo corpus comprimido: `direct` (consultas del receptor), `mapped_target` y `mapped_external` (consultas de MiniLM traducidas con `stiefel_auto`, ajustado con pares FP32 del corpus o del corpus externo; 5 semillas, promedio por consulta). Bootstrap pareado sobre consultas (10.000), Holm dentro de cada familia (vs FP32 / SEMQ vs uniforme) × métrica.
+
+**Bytes reales.** Cada método escribe un contenedor real y se mide su largo: encabezado, ids, códigos y metadatos por vector. SEMQ: `Encoding.save`. Uniforme de referencia (**no es SEMQ**): un float32 de escala por fila + `bits` bits por coordenada; para cada nivel de SEMQ se usa la mayor cantidad de bits cuyo contenedor **no supere** al de SEMQ (queda 2 bytes por vector más chico). FP32: 1.546 bytes por vector.
+
+**Corrección previa:** `Codec.decode` devuelve las filas en el orden de `encoding.ids`, que SEMQ ordena (`'10'` antes que `'2'`). Con los ids reales de BEIR hay que reordenar; sin hacerlo, la "reconstrucción" mide coseno 0.82 (filas desalineadas) en vez de 0.996. `compression.semq_roundtrip` reordena y lo cubre un test. El E08 sintético (v0.2) usaba ids con ceros a la izquierda y no está afectado.
+
+nDCG@10, SciFact / NFCorpus, consultas directas (los otros modos en el JSON):
+
+| Método | Bytes/vector | Coseno | SciFact | NFCorpus |
+|---|---:|---:|---:|---:|
+| FP32 | 1546 | 1.000 | 0.681 | 0.311 |
+| SEMQ bins=2 | 112 | 0.956 | 0.594 | 0.274 |
+| Uniforme 2 bits | 110 | 0.943 | 0.568 | 0.253 |
+| SEMQ bins=4 | 160 | 0.988 | 0.651 | 0.303 |
+| Uniforme 3 bits | 158 | 0.985 | 0.649 | 0.299 |
+| SEMQ bins=8 | 208 | 0.996 | 0.671 | 0.311 |
+| Uniforme 4 bits | 206 | 0.996 | 0.672 | 0.310 |
+| SEMQ bins=16 | 256 | 0.999 | 0.680 | 0.311 |
+| Uniforme 5 bits | 254 | 0.999 | 0.681 | 0.311 |
+| Control: FP32 con filas mezcladas | 1546 | 0.82 | 0.000 | 0.010 |
+
+Pérdidas significativas frente a FP32 (nDCG@10, Holm < 0.05; 6 condiciones = 2 datasets × 3 modos):
+
+| Nivel | SEMQ | Uniforme |
+|---|---:|---:|
+| ~110 B (2 bits) | 6/6 (−0.02 a −0.09) | 6/6 (−0.02 a −0.11) |
+| ~158 B (3 bits) | 3/6 (−0.008 a −0.030) | 6/6 (−0.008 a −0.043) |
+| ~206 B (4 bits) | 1/6 (−0.011) | 0/6 |
+| ~254 B (5 bits) | 0/6 | 0/6 |
+
+**SEMQ − uniforme a igual tamaño:** significativo en 1 de 24 comparaciones (NFCorpus directo, 2 bits: +0.021 nDCG, +0.016 Recall@10). Sin corregir, el intervalo excluye el cero en 7 de 24 casos, siempre a favor de SEMQ y siempre a 2–3 bits (+0.009 a +0.031); a 4–5 bits las diferencias son de ±0.003.
+
+Lectura:
+- **Con ~4 bits por coordenada (7,4 veces menos que FP32) la búsqueda casi no cambia**, con consultas directas o traducidas: la uniforme no pierde con significancia en ninguna de las 6 condiciones y SEMQ en 1 (SciFact, consultas traducidas con ajuste en el corpus: −0.011). A 5 bits, ninguno pierde.
+- **La ventaja de SEMQ sobre una cuantización uniforme bien hecha es chica y solo aparece en compresión agresiva.** En v0.2 (sintético) SEMQ parecía mucho mejor (coseno 0.991 contra 0.956), pero esa comparación usaba una uniforme con rango fijo [−1, 1], que desperdicia niveles en alta dimensión. Con escala por vector la brecha casi desaparece. Resultado negativo para la hipótesis "SEMQ comprime mejor".
+- Traducir las consultas no vuelve más frágil a la compresión: las pérdidas en los modos mapeados son del mismo orden.
+- El control con filas mezcladas cae a cero: la métrica depende de que cada vector corresponda a su documento.
+- El tensor original no cambia (SHA-256 antes y después en el JSON; test dedicado).
+- Límites: un solo receptor (me5, 384 dim), una sola familia de codec SEMQ (`quant`), una sola uniforme (escala por vector, sin rotación aleatoria ni cuantización de producto); el mapa se ajusta en FP32 aunque el corpus esté comprimido; ~300 consultas por dataset.
