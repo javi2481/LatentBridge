@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "latentbridge-lab"
-version = "0.3.0"
+version = "0.4.0"
 description = "Independent experimental lab for latent transport, symbolic auditing and geometric integrity"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26,<3", "scipy>=1.11,<2"]
