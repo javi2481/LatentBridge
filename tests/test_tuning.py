@@ -58,3 +58,15 @@ def test_evaluate_with_tune_adds_tuned_methods():
     out = evaluate(a, b, seed=2, tune=True)
     assert {'linear_tuned', 'relative_tuned', 'stiefel', 'linear'} <= set(out['methods'])
     assert out['tuning']['ridge'] in RIDGE_GRID and out['tuning']['anchors'] in ANCHOR_GRID + (len(a) // 2 * 4 // 5,)
+
+
+def test_run_files_attaches_embedding_metadata(tmp_path):
+    import json
+    from latentbridge.crossmodel import run_files
+    a, b = synthetic_pair(n=200, dim_a=16, dim_b=12, distortion=0.0, seed=0)
+    np.save(tmp_path / 'a.npy', a)
+    np.save(tmp_path / 'b.npy', b)
+    assert 'embedding_meta' not in run_files(tmp_path / 'a.npy', tmp_path / 'b.npy', seeds=(0,))
+    (tmp_path / 'meta.json').write_text(json.dumps({'model_a': 'x', 'revision_a': 'abc'}))
+    out = run_files(tmp_path / 'a.npy', tmp_path / 'b.npy', seeds=(0,))
+    assert out['embedding_meta'] == {'model_a': 'x', 'revision_a': 'abc'}

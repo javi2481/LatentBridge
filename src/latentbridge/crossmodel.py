@@ -13,6 +13,9 @@ shared latent factor; `distortion` moves model B from an exact rotation of A
 (0.0) to a non-orthogonal, non-linear transform with extra noise (1.0).
 Real embeddings can be passed as two .npy files with paired rows.
 """
+import json
+from pathlib import Path
+
 import numpy as np
 from .geometry import rows_unit, stiefel_defect
 
@@ -151,6 +154,9 @@ def run_files(path_a, path_b, seeds=(0, 1, 2), tune=False):
     out = {'scope': 'user-supplied embeddings (paired rows)', 'files': [str(path_a), str(path_b)],
            'rows': int(len(a)), 'dim_a': int(a.shape[1]), 'dim_b': int(b.shape[1]), 'seeds': list(seeds),
            'summary': summarize(runs)}
+    meta = Path(path_a).parent / 'meta.json'  # written by scripts/make_embeddings.py
+    if meta.exists():
+        out['embedding_meta'] = json.loads(meta.read_text(encoding='utf-8'))
     if tune:
         out['tuning_grid'] = {'ridge': list(RIDGE_GRID), 'anchors': list(ANCHOR_GRID),
                               'selection': 'validation recall@1 on 20% of training pairs; test pairs unused'}

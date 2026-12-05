@@ -14,7 +14,9 @@ latentbridge-crossmodel --emb-a data/glove/a.npy --emb-b data/glove/b.npy --outp
 
 Descarga ~540 MB; la evaluación tarda menos de un minuto en CPU. Resultado de referencia: `results/crossmodel_glove_wiki_vs_twitter.json`.
 
-## Opción B, pendiente: modelos de oraciones (en tu máquina, CPU alcanza)
+## Opción B, ejecutada: modelos de oraciones (en tu máquina, CPU alcanza)
+
+Ejecutada con 5.000 abstracts de SciFact (`scripts/scifact_texts.py`) y dos pares de modelos; resultados en `results/crossmodel_scifact_*.json` y en [results/README.md](../results/README.md).
 
 ```bash
 python -m pip install -e '.[test]' sentence-transformers
