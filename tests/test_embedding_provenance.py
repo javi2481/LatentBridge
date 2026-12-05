@@ -55,6 +55,15 @@ def test_numeric_mismatches_compares_every_leaf_of_the_committed_file():
     assert {m[0] for m in found} == {'a', 'b.c[1]', 'name'}
 
 
+def test_numeric_mismatches_follows_renamed_keys():
+    committed = {'fits': {'scifact_corpus': {'x': 1.0}}}
+    rerun = {'fits': {'target_corpus': {'x': 1.0}}}
+    assert numeric_mismatches(committed, rerun, rename={'scifact_corpus': 'target_corpus'}) == []
+    rerun_bad = {'fits': {'target_corpus': {'x': 1.5}}}
+    found = numeric_mismatches(committed, rerun_bad, rename={'scifact_corpus': 'target_corpus'})
+    assert found == [('fits.scifact_corpus.x', 1.0, 1.5)]
+
+
 def test_attach_refuses_when_numbers_differ(tmp_path):
     committed, rerun = tmp_path / 'c.json', tmp_path / 'r.json'
     committed.write_text(json.dumps({'x': 1.0}), encoding='utf-8')
