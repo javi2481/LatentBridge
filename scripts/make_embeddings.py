@@ -40,6 +40,8 @@ def main():
     p.add_argument('--model-a', required=True)
     p.add_argument('--model-b', required=True)
     p.add_argument('--out', type=Path, default=Path('data'))
+    p.add_argument('--prefix-a', default='', help='prepended to every text for model A')
+    p.add_argument('--prefix-b', default='', help='prepended to every text for model B (e.g. e5: "passage: ")')
     p.add_argument('--limit', type=int, default=5000)
     args = p.parse_args()
     from sentence_transformers import SentenceTransformer
@@ -50,7 +52,9 @@ def main():
     meta = {'texts_file': str(args.texts), 'rows': len(texts), 'versions': _versions()}
     for tag, name in (('a', args.model_a), ('b', args.model_b)):
         model = SentenceTransformer(name)
-        emb = model.encode(texts, normalize_embeddings=True, batch_size=64, show_progress_bar=True)
+        pre = args.prefix_a if tag == 'a' else args.prefix_b
+        meta[f'prefix_{tag}'] = pre
+        emb = model.encode([pre + t for t in texts], normalize_embeddings=True, batch_size=64, show_progress_bar=True)
         np.save(args.out / f'{tag}.npy', emb.astype(np.float32))
         meta[f'model_{tag}'] = name
         meta[f'revision_{tag}'] = _revision(name)
