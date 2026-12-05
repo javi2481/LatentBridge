@@ -9,10 +9,15 @@ E02: auditoría con identidad, ruido pequeño, fila incorrecta y vector aleatori
 E03: Procrustes sobre rotación artificial, ajuste en matrices independientes de las filas de evaluación. Medir Recall@1/5 y defecto geométrico.
 E04: cuantizar un marco a cuatro bits y retraerlo por SVD. Medir defecto y coseno. Los códigos se almacenan en uint8, el tamaño de 4 bits empaquetado es solo teórico.
 E05: veinte ciclos de rotación, cuantización y retorno. Un operador repetido puede alcanzar un punto fijo; no presumir degradación creciente.
-E06 (opcional): ejecutar PMTP en el tensor original y SEMQ en copias normalizadas. Comparar con controles. No se ejecutó en este entorno.
+E06 (opcional, SEMQ ejecutado): calibrar un `Floor` de SEMQ con reconstrucciones nulas simuladas y evaluar identidad, ruido de varias escalas, fila reemplazada, filas desplazadas y vectores aleatorios. Se ejecutó con el SDK real (1.1.0). La parte PMTP (transporte real del tensor original) sigue sin ejecutarse.
+E07: alinear dos espacios de dimensiones distintas con un mapa semi-ortogonal (Stiefel/Procrustes), con regresión lineal ridge sin restricción y con Relative Representations; control con pares mezclados. Ajuste y evaluación en mitades disjuntas. Generador sintético con un parámetro de distorsión (0 = rotación exacta, 1 = transformación no ortogonal, no lineal y con información propia de cada espacio); también acepta embeddings reales emparejados.
+E08: reconstrucción aproximada con `Codec.decode` de SEMQ frente a cuantización uniforme, a igualdad de bytes por vector.
+
+## Hipótesis nuevas (v0.2)
+H4: si dos espacios difieren por algo más que una rotación, un mapa ortonormal pierde recuperación frente a uno lineal libre; la restricción conserva la geometría del emisor, no el contenido del receptor. H5: a igualdad de bytes, la reconstrucción de SEMQ conserva más similitud angular que una cuantización uniforme por coordenada.
 
 ## Próximas pruebas
-- Repetir varias semillas, diferentes dimensiones, perturbaciones, magnitudes y fronteras de cuantización. Calibrar un floor SEMQ con rebuilds sin cambios y separar conjunto de evaluación.
+- Hecho en v0.2: 10 semillas y floor SEMQ calibrado con una reconstrucción nula separada para evaluar. Pendiente: reconstrucciones nulas reales (otro hardware, otro batch size), más dimensiones y más nulos.
 - Usar embeddings reales y un dataset con relevancia etiquetada (SciFact/BEIR); comparar recall y nDCG con FP32 y cuantización de referencia. Mantener consultas y corpus alineados y evitar ajustar sobre test.
 - Medir latencia con repeticiones, warmup, p50/p95, hardware y costos por etapa; comparar bytes reales incluyendo metadatos. No extrapolar a inferencia completa.
 - Evaluar modelos reales solo después: controles de ningún mensaje, mensaje correcto, mensaje equivocado, aleatorio y texto con el mismo conocimiento. Receptor sin acceso a la información original. Registrar modelo, capas y revisiones. No afirmar causalidad sin controles.

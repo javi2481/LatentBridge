@@ -16,3 +16,15 @@ jobs:
       - run: python -m pip install -e '.[test]'
       - run: python -m pytest -q
       - run: latentbridge --output results/ci.json
+      - run: latentbridge-crossmodel --seeds 0 --output results/ci_crossmodel.json
+  semq-optional:
+    # SEMQ is PolyForm Noncommercial: installed here only to verify the research adapter.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e '.[test,semq]'
+      - run: python -m pytest -q
+      - run: latentbridge --semq --output results/ci_semq.json

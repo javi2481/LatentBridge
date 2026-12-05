@@ -1,0 +1,271 @@
+{
+  "scope": "synthetic reference experiment; no LLM or upstream claims",
+  "seed": 42,
+  "dim": 64,
+  "rows": 256,
+  "environment": {
+    "python": "3.13.18",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39"
+  },
+  "transport": {
+    "reference_exact": true,
+    "roundtrip_ns_single_observation": 1007885
+  },
+  "comparisons": {
+    "identity": {
+      "exact_digest_match": true,
+      "max_abs_error": 0.0,
+      "mean_cosine": 1.0,
+      "changed_code_rows": 0,
+      "mean_code_hamming_fraction": 0.0,
+      "recall_at_1": 1.0,
+      "recall_at_5": 1.0
+    },
+    "tiny_noise": {
+      "exact_digest_match": false,
+      "max_abs_error": 4.902482032775879e-06,
+      "mean_cosine": 0.9999999999684152,
+      "changed_code_rows": 0,
+      "mean_code_hamming_fraction": 0.0,
+      "recall_at_1": 1.0,
+      "recall_at_5": 1.0
+    },
+    "wrong_row": {
+      "exact_digest_match": false,
+      "max_abs_error": 0.7283523678779602,
+      "mean_cosine": -0.0020691858204630754,
+      "changed_code_rows": 256,
+      "mean_code_hamming_fraction": 0.70587158203125,
+      "recall_at_1": 0.0,
+      "recall_at_5": 0.0078125
+    },
+    "random": {
+      "exact_digest_match": false,
+      "max_abs_error": 0.668309211730957,
+      "mean_cosine": -0.002305462605259368,
+      "changed_code_rows": 256,
+      "mean_code_hamming_fraction": 0.7135009765625,
+      "recall_at_1": 0.00390625,
+      "recall_at_5": 0.03125
+    },
+    "unaligned": {
+      "exact_digest_match": false,
+      "max_abs_error": 0.754181206478888,
+      "mean_cosine": -0.07958582568375674,
+      "changed_code_rows": 256,
+      "mean_code_hamming_fraction": 0.7275390625,
+      "recall_at_1": 0.0,
+      "recall_at_5": 0.0
+    },
+    "aligned_heldout": {
+      "exact_digest_match": false,
+      "max_abs_error": 1.0685896612017132e-15,
+      "mean_cosine": 1.0,
+      "changed_code_rows": 0,
+      "mean_code_hamming_fraction": 0.0,
+      "recall_at_1": 1.0,
+      "recall_at_5": 1.0
+    },
+    "reference_quant4": {
+      "exact_digest_match": false,
+      "max_abs_error": 0.06666036446889245,
+      "mean_cosine": 0.9559752606994179,
+      "changed_code_rows": 0,
+      "mean_code_hamming_fraction": 0.0,
+      "recall_at_1": 1.0,
+      "recall_at_5": 1.0
+    }
+  },
+  "geometry": {
+    "original_defect": 9.885355237517342e-16,
+    "quantized_defect": 0.613912769771806,
+    "retracted_defect": 3.3476020102086283e-15,
+    "retracted_mean_column_cosine": 0.9624183914199677
+  },
+  "hops": [
+    {
+      "hops": 1,
+      "mean_cosine": 0.9561374614953312,
+      "recall_at_1": 1.0
+    },
+    {
+      "hops": 2,
+      "mean_cosine": 0.9561374614953312,
+      "recall_at_1": 1.0
+    },
+    {
+      "hops": 5,
+      "mean_cosine": 0.9561374614953312,
+      "recall_at_1": 1.0
+    },
+    {
+      "hops": 10,
+      "mean_cosine": 0.9561374614953312,
+      "recall_at_1": 1.0
+    },
+    {
+      "hops": 20,
+      "mean_cosine": 0.9561374614953312,
+      "recall_at_1": 1.0
+    }
+  ],
+  "compression": {
+    "fp32_bytes": 65536,
+    "baseline_uint8_bytes": 16384,
+    "ideal_packed_4bit_bytes": 8192
+  },
+  "upstream": {
+    "status": "not requested"
+  },
+  "semq_controls": {
+    "config": "quant(dim=64, bins=8)",
+    "null_rebuilds": 5,
+    "null_scale_simulated": 1e-05,
+    "floor": {
+      "changed_rows": 6,
+      "total_rows": 256,
+      "hamming_p99": 1,
+      "max_hamming": 1
+    },
+    "variants": {
+      "identity": {
+        "semq": {
+          "changed_rows": 0,
+          "p99_hamming": 0,
+          "max_hamming": 0,
+          "within_floor": true,
+          "reasons": []
+        },
+        "uniform_baseline_changed_rows": 0
+      },
+      "held_out_null": {
+        "semq": {
+          "changed_rows": 5,
+          "p99_hamming": 1,
+          "max_hamming": 1,
+          "within_floor": true,
+          "reasons": []
+        },
+        "uniform_baseline_changed_rows": 0
+      },
+      "noise_1e-6": {
+        "semq": {
+          "changed_rows": 0,
+          "p99_hamming": 0,
+          "max_hamming": 0,
+          "within_floor": true,
+          "reasons": []
+        },
+        "uniform_baseline_changed_rows": 0
+      },
+      "noise_1e-3": {
+        "semq": {
+          "changed_rows": 206,
+          "p99_hamming": 5,
+          "max_hamming": 6,
+          "within_floor": false,
+          "reasons": [
+            "changed_ratio",
+            "hamming",
+            "row_above_max"
+          ]
+        },
+        "uniform_baseline_changed_rows": 93
+      },
+      "noise_1e-2": {
+        "semq": {
+          "changed_rows": 256,
+          "p99_hamming": 23,
+          "max_hamming": 24,
+          "within_floor": false,
+          "reasons": [
+            "changed_ratio",
+            "hamming",
+            "row_above_max"
+          ]
+        },
+        "uniform_baseline_changed_rows": 249
+      },
+      "one_row_replaced": {
+        "semq": {
+          "changed_rows": 1,
+          "p99_hamming": 59,
+          "max_hamming": 59,
+          "within_floor": false,
+          "reasons": [
+            "hamming",
+            "row_above_max"
+          ]
+        },
+        "uniform_baseline_changed_rows": 1
+      },
+      "rows_shifted": {
+        "semq": {
+          "changed_rows": 256,
+          "p99_hamming": 63,
+          "max_hamming": 63,
+          "within_floor": false,
+          "reasons": [
+            "changed_ratio",
+            "hamming",
+            "row_above_max"
+          ]
+        },
+        "uniform_baseline_changed_rows": 256
+      },
+      "random": {
+        "semq": {
+          "changed_rows": 256,
+          "p99_hamming": 63,
+          "max_hamming": 64,
+          "within_floor": false,
+          "reasons": [
+            "changed_ratio",
+            "hamming",
+            "row_above_max"
+          ]
+        },
+        "uniform_baseline_changed_rows": 256
+      }
+    }
+  },
+  "semq_compression": {
+    "fp32_bytes_per_vector": 256,
+    "semq_quant": {
+      "bins=4": {
+        "bytes_per_vector": 24,
+        "mean_cosine": 0.9801449698856346,
+        "recall_at_1": 1.0
+      },
+      "bins=8": {
+        "bytes_per_vector": 32,
+        "mean_cosine": 0.9908789425486002,
+        "recall_at_1": 1.0
+      },
+      "bins=16": {
+        "bytes_per_vector": 40,
+        "mean_cosine": 0.9939428431461864,
+        "recall_at_1": 1.0
+      }
+    },
+    "uniform_baseline": {
+      "bits=2": {
+        "ideal_packed_bytes_per_vector": 16,
+        "mean_cosine": 0.7980398431986173,
+        "recall_at_1": 1.0
+      },
+      "bits=4": {
+        "ideal_packed_bytes_per_vector": 32,
+        "mean_cosine": 0.9559752606994179,
+        "recall_at_1": 1.0
+      },
+      "bits=8": {
+        "ideal_packed_bytes_per_vector": 64,
+        "mean_cosine": 0.9998367469074365,
+        "recall_at_1": 1.0
+      }
+    }
+  }
+}

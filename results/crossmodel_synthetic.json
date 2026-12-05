@@ -1,0 +1,415 @@
+{
+  "scope": "synthetic two-space generator; not language models",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "rows": 2000,
+  "dim_a": 64,
+  "dim_b": 48,
+  "levels": {
+    "distortion=0.0": {
+      "anchors": {
+        "mean": 256.0,
+        "std": 0.0,
+        "min": 256.0,
+        "max": 256.0
+      },
+      "chance_recall_at_1": {
+        "mean": 0.001,
+        "std": 0.0,
+        "min": 0.001,
+        "max": 0.001
+      },
+      "methods.linear.recall_at_1": {
+        "mean": 1.0,
+        "std": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "methods.linear.recall_at_10": {
+        "mean": 1.0,
+        "std": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "methods.relative.recall_at_1": {
+        "mean": 1.0,
+        "std": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "methods.relative.recall_at_10": {
+        "mean": 1.0,
+        "std": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "methods.shuffled_control.recall_at_1": {
+        "mean": 0.0004,
+        "std": 0.0008944271909999159,
+        "min": 0.0,
+        "max": 0.002
+      },
+      "methods.shuffled_control.recall_at_10": {
+        "mean": 0.0162,
+        "std": 0.006942621983083912,
+        "min": 0.006,
+        "max": 0.024
+      },
+      "methods.stiefel.recall_at_1": {
+        "mean": 1.0,
+        "std": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "methods.stiefel.recall_at_10": {
+        "mean": 1.0,
+        "std": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "stiefel_map_defect": {
+        "mean": 1.5940020590386943e-14,
+        "std": 1.195936838190045e-15,
+        "min": 1.3860377821193187e-14,
+        "max": 1.6874044396817554e-14
+      },
+      "test_pairs": {
+        "mean": 1000.0,
+        "std": 0.0,
+        "min": 1000.0,
+        "max": 1000.0
+      },
+      "train_pairs": {
+        "mean": 1000.0,
+        "std": 0.0,
+        "min": 1000.0,
+        "max": 1000.0
+      }
+    },
+    "distortion=0.25": {
+      "anchors": {
+        "mean": 256.0,
+        "std": 0.0,
+        "min": 256.0,
+        "max": 256.0
+      },
+      "chance_recall_at_1": {
+        "mean": 0.001,
+        "std": 0.0,
+        "min": 0.001,
+        "max": 0.001
+      },
+      "methods.linear.recall_at_1": {
+        "mean": 1.0,
+        "std": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "methods.linear.recall_at_10": {
+        "mean": 1.0,
+        "std": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "methods.relative.recall_at_1": {
+        "mean": 0.999,
+        "std": 0.0010000000000000009,
+        "min": 0.998,
+        "max": 1.0
+      },
+      "methods.relative.recall_at_10": {
+        "mean": 1.0,
+        "std": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "methods.shuffled_control.recall_at_1": {
+        "mean": 0.001,
+        "std": 0.0007071067811865475,
+        "min": 0.0,
+        "max": 0.002
+      },
+      "methods.shuffled_control.recall_at_10": {
+        "mean": 0.0164,
+        "std": 0.007021395872616784,
+        "min": 0.007,
+        "max": 0.024
+      },
+      "methods.stiefel.recall_at_1": {
+        "mean": 1.0,
+        "std": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "methods.stiefel.recall_at_10": {
+        "mean": 1.0,
+        "std": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "stiefel_map_defect": {
+        "mean": 1.6729547633775005e-14,
+        "std": 1.632759457621283e-15,
+        "min": 1.4886127869151597e-14,
+        "max": 1.8832152925057877e-14
+      },
+      "test_pairs": {
+        "mean": 1000.0,
+        "std": 0.0,
+        "min": 1000.0,
+        "max": 1000.0
+      },
+      "train_pairs": {
+        "mean": 1000.0,
+        "std": 0.0,
+        "min": 1000.0,
+        "max": 1000.0
+      }
+    },
+    "distortion=0.5": {
+      "anchors": {
+        "mean": 256.0,
+        "std": 0.0,
+        "min": 256.0,
+        "max": 256.0
+      },
+      "chance_recall_at_1": {
+        "mean": 0.001,
+        "std": 0.0,
+        "min": 0.001,
+        "max": 0.001
+      },
+      "methods.linear.recall_at_1": {
+        "mean": 0.9987999999999999,
+        "std": 0.0013038404810405309,
+        "min": 0.997,
+        "max": 1.0
+      },
+      "methods.linear.recall_at_10": {
+        "mean": 1.0,
+        "std": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "methods.relative.recall_at_1": {
+        "mean": 0.9488,
+        "std": 0.013236313686219404,
+        "min": 0.927,
+        "max": 0.963
+      },
+      "methods.relative.recall_at_10": {
+        "mean": 0.9968,
+        "std": 0.00268328157299975,
+        "min": 0.993,
+        "max": 0.999
+      },
+      "methods.shuffled_control.recall_at_1": {
+        "mean": 0.0012000000000000001,
+        "std": 0.0013038404810405296,
+        "min": 0.0,
+        "max": 0.003
+      },
+      "methods.shuffled_control.recall_at_10": {
+        "mean": 0.013600000000000001,
+        "std": 0.005683308895353128,
+        "min": 0.005,
+        "max": 0.02
+      },
+      "methods.stiefel.recall_at_1": {
+        "mean": 0.9992000000000001,
+        "std": 0.0013038404810405309,
+        "min": 0.997,
+        "max": 1.0
+      },
+      "methods.stiefel.recall_at_10": {
+        "mean": 1.0,
+        "std": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "stiefel_map_defect": {
+        "mean": 1.6337315141892828e-14,
+        "std": 8.018976569267718e-16,
+        "min": 1.5120794822386423e-14,
+        "max": 1.7275123856039367e-14
+      },
+      "test_pairs": {
+        "mean": 1000.0,
+        "std": 0.0,
+        "min": 1000.0,
+        "max": 1000.0
+      },
+      "train_pairs": {
+        "mean": 1000.0,
+        "std": 0.0,
+        "min": 1000.0,
+        "max": 1000.0
+      }
+    },
+    "distortion=0.75": {
+      "anchors": {
+        "mean": 256.0,
+        "std": 0.0,
+        "min": 256.0,
+        "max": 256.0
+      },
+      "chance_recall_at_1": {
+        "mean": 0.001,
+        "std": 0.0,
+        "min": 0.001,
+        "max": 0.001
+      },
+      "methods.linear.recall_at_1": {
+        "mean": 0.9282,
+        "std": 0.008167006795638131,
+        "min": 0.92,
+        "max": 0.941
+      },
+      "methods.linear.recall_at_10": {
+        "mean": 0.994,
+        "std": 0.0023452078799117166,
+        "min": 0.992,
+        "max": 0.998
+      },
+      "methods.relative.recall_at_1": {
+        "mean": 0.6696,
+        "std": 0.03391607288587519,
+        "min": 0.62,
+        "max": 0.7
+      },
+      "methods.relative.recall_at_10": {
+        "mean": 0.9446,
+        "std": 0.012177848742696671,
+        "min": 0.931,
+        "max": 0.959
+      },
+      "methods.shuffled_control.recall_at_1": {
+        "mean": 0.0014,
+        "std": 0.0008944271909999159,
+        "min": 0.0,
+        "max": 0.002
+      },
+      "methods.shuffled_control.recall_at_10": {
+        "mean": 0.0154,
+        "std": 0.004219004621945797,
+        "min": 0.012,
+        "max": 0.022
+      },
+      "methods.stiefel.recall_at_1": {
+        "mean": 0.9186,
+        "std": 0.006767569726275458,
+        "min": 0.91,
+        "max": 0.926
+      },
+      "methods.stiefel.recall_at_10": {
+        "mean": 0.994,
+        "std": 0.0031622776601683824,
+        "min": 0.99,
+        "max": 0.998
+      },
+      "stiefel_map_defect": {
+        "mean": 1.5176090900153814e-14,
+        "std": 1.1549438265468565e-15,
+        "min": 1.3548454776664291e-14,
+        "max": 1.6730712941629344e-14
+      },
+      "test_pairs": {
+        "mean": 1000.0,
+        "std": 0.0,
+        "min": 1000.0,
+        "max": 1000.0
+      },
+      "train_pairs": {
+        "mean": 1000.0,
+        "std": 0.0,
+        "min": 1000.0,
+        "max": 1000.0
+      }
+    },
+    "distortion=1.0": {
+      "anchors": {
+        "mean": 256.0,
+        "std": 0.0,
+        "min": 256.0,
+        "max": 256.0
+      },
+      "chance_recall_at_1": {
+        "mean": 0.001,
+        "std": 0.0,
+        "min": 0.001,
+        "max": 0.001
+      },
+      "methods.linear.recall_at_1": {
+        "mean": 0.7462,
+        "std": 0.02232039426175086,
+        "min": 0.718,
+        "max": 0.774
+      },
+      "methods.linear.recall_at_10": {
+        "mean": 0.9617999999999999,
+        "std": 0.007496665925596532,
+        "min": 0.95,
+        "max": 0.97
+      },
+      "methods.relative.recall_at_1": {
+        "mean": 0.4546,
+        "std": 0.03094026502795346,
+        "min": 0.414,
+        "max": 0.483
+      },
+      "methods.relative.recall_at_10": {
+        "mean": 0.8238000000000001,
+        "std": 0.024712345093090587,
+        "min": 0.789,
+        "max": 0.853
+      },
+      "methods.shuffled_control.recall_at_1": {
+        "mean": 0.0014,
+        "std": 0.00151657508881031,
+        "min": 0.0,
+        "max": 0.003
+      },
+      "methods.shuffled_control.recall_at_10": {
+        "mean": 0.0162,
+        "std": 0.0038340579025361626,
+        "min": 0.01,
+        "max": 0.019
+      },
+      "methods.stiefel.recall_at_1": {
+        "mean": 0.7088,
+        "std": 0.015594870951694356,
+        "min": 0.689,
+        "max": 0.731
+      },
+      "methods.stiefel.recall_at_10": {
+        "mean": 0.9568,
+        "std": 0.003420526275297417,
+        "min": 0.951,
+        "max": 0.96
+      },
+      "stiefel_map_defect": {
+        "mean": 1.6068044996036974e-14,
+        "std": 1.4639917437179391e-15,
+        "min": 1.4436069233155685e-14,
+        "max": 1.8297233164972516e-14
+      },
+      "test_pairs": {
+        "mean": 1000.0,
+        "std": 0.0,
+        "min": 1000.0,
+        "max": 1000.0
+      },
+      "train_pairs": {
+        "mean": 1000.0,
+        "std": 0.0,
+        "min": 1000.0,
+        "max": 1000.0
+      }
+    }
+  }
+}
