@@ -52,14 +52,40 @@ def _tag(base, prefix):
     return base + (f'__prefix_{hashlib.sha256(prefix.encode()).hexdigest()[:8]}' if prefix else '')
 
 
-def embed(name, texts, cache, tag):
+def file_sha256(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 20), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def texts_sha256(texts):
+    """Digest of the exact input texts, in order (each text is length-prefixed)."""
+    h = hashlib.sha256()
+    for t in texts:
+        b = t.encode('utf-8')
+        h.update(len(b).to_bytes(8, 'little') + b)
+    return h.hexdigest()
+
+
+def embed(name, texts, cache, tag, record=None):
+    """Load or compute embeddings. The cache key is (model, tag), not the texts, so a cache file
+    whose row count differs from the texts is rejected. With `record`, store the file's SHA-256,
+    shape and the digest of the texts under the file name."""
     path = cache / f"{name.replace('/', '__')}__{tag}.npy"
     if path.exists():
-        return np.load(path)
-    from sentence_transformers import SentenceTransformer
-    emb = SentenceTransformer(name).encode(texts, normalize_embeddings=True, batch_size=64,
-                                           show_progress_bar=True).astype(np.float32)
-    np.save(path, emb)
+        emb = np.load(path)
+    else:
+        from sentence_transformers import SentenceTransformer
+        emb = SentenceTransformer(name).encode(texts, normalize_embeddings=True, batch_size=64,
+                                               show_progress_bar=True).astype(np.float32)
+        np.save(path, emb)
+    if len(emb) != len(texts):
+        raise ValueError(f'{path.name} has {len(emb)} rows but {len(texts)} texts were given (stale cache?)')
+    if record is not None:
+        record[path.name] = {'sha256': file_sha256(path), 'rows': int(emb.shape[0]), 'dim': int(emb.shape[1]),
+                             'texts_sha256': texts_sha256(texts)}
     return emb
 
 
@@ -91,15 +117,15 @@ def main():
     q_ids, queries = [q_ids[i] for i in keep], [queries[i] for i in keep]
     _, ext = read_jsonl(args.external, to_line)
 
-    vec = {}
+    vec, files = {}, {}
     ds = args.beir_dir.name  # cache tags must depend on the dataset
     prefixes = {'a': (args.query_prefix_a, args.doc_prefix_a), 'b': (args.query_prefix_b, args.doc_prefix_b)}
     for tag, name in (('a', args.model_a), ('b', args.model_b)):
         qp, dp = prefixes[tag]
-        vec[f'c_{tag}'] = embed(name, [dp + d for d in docs], args.cache, _tag(f'{ds}_corpus', dp))
-        vec[f'q_{tag}'] = embed(name, [qp + q for q in queries], args.cache, _tag(f'{ds}_test_queries', qp))
+        vec[f'c_{tag}'] = embed(name, [dp + d for d in docs], args.cache, _tag(f'{ds}_corpus', dp), files)
+        vec[f'q_{tag}'] = embed(name, [qp + q for q in queries], args.cache, _tag(f'{ds}_test_queries', qp), files)
         vec[f'x_{tag}'] = embed(name, [dp + d for d in ext], args.cache,
-                                _tag(f'external_{args.external.parent.name}', dp))
+                                _tag(f'external_{args.external.parent.name}', dp), files)
 
     mask = fit_mask(doc_ids, q_ids)  # never fit a transductive map on documents that are test queries
     fits = {'target_corpus': (vec['c_a'][mask], vec['c_b'][mask]), 'external': (vec['x_a'], vec['x_b'])}
@@ -111,7 +137,8 @@ def main():
               'model_a': args.model_a, 'revision_a': _revision(args.model_a), 'dim_a': int(vec['q_a'].shape[1]),
               'model_b': args.model_b, 'revision_b': _revision(args.model_b), 'dim_b': int(vec['q_b'].shape[1]),
               'query_prefix_a': args.query_prefix_a, 'query_prefix_b': args.query_prefix_b,
-              'doc_prefix_a': args.doc_prefix_a, 'doc_prefix_b': args.doc_prefix_b, 'versions': _versions(), 'fits': {}}
+              'doc_prefix_a': args.doc_prefix_a, 'doc_prefix_b': args.doc_prefix_b, 'versions': _versions(),
+              'embedding_files': files, 'fits': {}}
     for fit_name, (fa, fb) in fits.items():
         runs = []
         for s in args.seeds:

@@ -331,5 +331,44 @@
         }
       ]
     }
-  }
+  },
+  "embedding_files": {
+    "sentence-transformers__all-MiniLM-L6-v2__scifact_corpus.npy": {
+      "sha256": "ac02be2cb3825808fe54417e961e7e5fbf9fdb471e5e19e29fc9bc954ce34a53",
+      "rows": 5183,
+      "dim": 384,
+      "texts_sha256": "a6dbdcc36e63bbde8c5caf5fd2507da21aca6366ac7d67eff3c3d3bfa6ea8eb8"
+    },
+    "sentence-transformers__all-MiniLM-L6-v2__scifact_test_queries.npy": {
+      "sha256": "f17cdbe7ff3f7f03beaa27dc35abb1367ceca406998aaac96100feabbc1f70d4",
+      "rows": 300,
+      "dim": 384,
+      "texts_sha256": "782ec43fb53f35ace39b835fb51116bd6509da9b1fa9329a9ac805ce90b47011"
+    },
+    "sentence-transformers__all-MiniLM-L6-v2__external_nfcorpus.npy": {
+      "sha256": "317987d5588734f47433889ad11c8f2d73de58738c8f69b904ce5fad2b2cbf4e",
+      "rows": 3633,
+      "dim": 384,
+      "texts_sha256": "e53b3e2ad62b370b304c0cf75ac2121940ed9ae70367f3ff0855d02602e8088c"
+    },
+    "sentence-transformers__all-mpnet-base-v2__scifact_corpus.npy": {
+      "sha256": "0ef24c23529429a69c873cd00976a5a8f835aa746c03b0f5eceed2fb86a459a5",
+      "rows": 5183,
+      "dim": 768,
+      "texts_sha256": "a6dbdcc36e63bbde8c5caf5fd2507da21aca6366ac7d67eff3c3d3bfa6ea8eb8"
+    },
+    "sentence-transformers__all-mpnet-base-v2__scifact_test_queries.npy": {
+      "sha256": "4d20e516b1926b04ddb72c963ea5f1d1435af72df9cb029fc42aec4d6b4755cf",
+      "rows": 300,
+      "dim": 768,
+      "texts_sha256": "782ec43fb53f35ace39b835fb51116bd6509da9b1fa9329a9ac805ce90b47011"
+    },
+    "sentence-transformers__all-mpnet-base-v2__external_nfcorpus.npy": {
+      "sha256": "0319b9ad67fa2fe4434a9b3705c2c51f3ca0e7fbbc62a777aebd12059c9bec5e",
+      "rows": 3633,
+      "dim": 768,
+      "texts_sha256": "e53b3e2ad62b370b304c0cf75ac2121940ed9ae70367f3ff0855d02602e8088c"
+    }
+  },
+  "embedding_files_note": "SHA-256 recorded after the original run; a re-run from these files reproduced every value in this file exactly."
 }

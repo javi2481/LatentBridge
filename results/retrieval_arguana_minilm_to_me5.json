@@ -445,5 +445,44 @@
         }
       ]
     }
-  }
+  },
+  "embedding_files": {
+    "sentence-transformers__all-MiniLM-L6-v2__arguana_corpus.npy": {
+      "sha256": "25c8c0f16aa04b97eab57c5f2e130c166e497da8f950c7ce606883f82b8b242e",
+      "rows": 8674,
+      "dim": 384,
+      "texts_sha256": "f47adb190649de7d94622d5210b74af278291ec848663fe637c94f453b6803e2"
+    },
+    "sentence-transformers__all-MiniLM-L6-v2__arguana_test_queries.npy": {
+      "sha256": "794dd4d0f6d72610d947b4a59305ffb18d0deab5d7333f9e0b1885768be3850b",
+      "rows": 1406,
+      "dim": 384,
+      "texts_sha256": "e1125c8e2c683a3aeb3a392590b5be5576974bf881229a27abd6b5c66ac49dc4"
+    },
+    "sentence-transformers__all-MiniLM-L6-v2__external_scifact.npy": {
+      "sha256": "ac02be2cb3825808fe54417e961e7e5fbf9fdb471e5e19e29fc9bc954ce34a53",
+      "rows": 5183,
+      "dim": 384,
+      "texts_sha256": "a6dbdcc36e63bbde8c5caf5fd2507da21aca6366ac7d67eff3c3d3bfa6ea8eb8"
+    },
+    "intfloat__multilingual-e5-small__arguana_corpus__prefix_707ad539.npy": {
+      "sha256": "b15530c8dae3e20a1644b0cb173095da59b1bcc59cbe7fbfdd024a84d67ddc8b",
+      "rows": 8674,
+      "dim": 384,
+      "texts_sha256": "790f11a39113ed819dc888190a1afaf632fc23571a51c5d7fc4e54a13eacb52a"
+    },
+    "intfloat__multilingual-e5-small__arguana_test_queries__prefix_08a8bf6b.npy": {
+      "sha256": "fa68e65a47fd738efa08a5858e6a5586a375b0546687c578302e6f2b606a400b",
+      "rows": 1406,
+      "dim": 384,
+      "texts_sha256": "a464c594243a65061637095384e2caeb1292304349f3b079c8ce72c92081580e"
+    },
+    "intfloat__multilingual-e5-small__external_scifact__prefix_707ad539.npy": {
+      "sha256": "31a518d4d5d0396b584b72e6ec4ea44c023f85fac7655388790b9b030af0ba23",
+      "rows": 5183,
+      "dim": 384,
+      "texts_sha256": "b9607a5a99ce9b598e8c021b4ee1b9e557ff2cdc7280c9e27ed640610e0557e4"
+    }
+  },
+  "embedding_files_note": "SHA-256 recorded after the original run; a re-run from these files reproduced every value in this file exactly."
 }

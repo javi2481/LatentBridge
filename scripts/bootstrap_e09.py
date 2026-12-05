@@ -72,11 +72,11 @@ def load_dataset(downloads, ds):
             'q_ids': [q_ids[i] for i in keep], 'queries': [queries[i] for i in keep]}
 
 
-def load_vectors(cache, data, ds, ext_name, ext_docs, model):
+def load_vectors(cache, data, ds, ext_name, ext_docs, model, record=None):
     qp, dp, name = model['query_prefix'], model['doc_prefix'], model['name']
-    return {'c': embed(name, [dp + d for d in data['docs']], cache, _tag(f'{ds}_corpus', dp)),
-            'q': embed(name, [qp + q for q in data['queries']], cache, _tag(f'{ds}_test_queries', qp)),
-            'x': embed(name, [dp + d for d in ext_docs], cache, _tag(f'external_{ext_name}', dp))}
+    return {'c': embed(name, [dp + d for d in data['docs']], cache, _tag(f'{ds}_corpus', dp), record),
+            'q': embed(name, [qp + q for q in data['queries']], cache, _tag(f'{ds}_test_queries', qp), record),
+            'x': embed(name, [dp + d for d in ext_docs], cache, _tag(f'external_{ext_name}', dp), record)}
 
 
 def main():
@@ -91,15 +91,15 @@ def main():
     from latentbridge.retrieval import build_methods, fit_mask, holm, paired_bootstrap, per_query_scores
 
     cfg = json.loads(args.config.read_text(encoding='utf-8')) if args.config else DEFAULT_CONFIG
-    datasets, conditions = {}, []
+    datasets, conditions, files = {}, [], {}
     for spec in expand_conditions(cfg):
         ds, ext_name = spec['dataset'], spec['external']
         if ds not in datasets:
             datasets[ds] = load_dataset(args.downloads, ds)
         data = datasets[ds]
         _, ext_docs = read_jsonl(args.downloads / ext_name / ext_name / 'corpus.jsonl', to_line)
-        va = load_vectors(args.cache, data, ds, ext_name, ext_docs, spec['a'])
-        vb = load_vectors(args.cache, data, ds, ext_name, ext_docs, spec['b'])
+        va = load_vectors(args.cache, data, ds, ext_name, ext_docs, spec['a'], files)
+        vb = load_vectors(args.cache, data, ds, ext_name, ext_docs, spec['b'], files)
         mask = fit_mask(data['doc_ids'], data['q_ids'])
         fits = {'target_corpus': (va['c'][mask], vb['c'][mask]), 'external': (va['x'], vb['x'])}
         for fit, (fa, fb) in fits.items():
@@ -142,7 +142,7 @@ def main():
     out = {'task': 'E09 paired bootstrap over queries (nDCG@10, per-query mean over seeds)',
            'config': cfg, 'seeds': args.seeds, 'n_boot': args.n_boot, 'ci': '95% percentile',
            'multiplicity': f'Holm within each comparison, {len(conditions)} conditions',
-           'conditions': conditions}
+           'embedding_files': dict(sorted(files.items())), 'conditions': conditions}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(out, indent=2) + '\n', encoding='utf-8')
 
