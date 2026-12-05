@@ -78,3 +78,19 @@ def test_build_methods_names():
             'shuffled_control'} <= set(m['methods'])
     q, c = m['methods']['stiefel']
     assert q.shape == (20, 16) and c.shape == (100, 16)
+
+
+def test_exclude_same_id_removes_the_query_document_from_ranking():
+    from latentbridge.retrieval import per_query_scores
+    q = np.array([[1.0, 0.0]])
+    c = np.array([[1.0, 0.0], [0.9, 0.1], [0.0, 1.0]])  # doc 'q0' is the query itself
+    qrels = {'q0': {'d1': 1}}
+    plain = per_query_scores(q, c, ['q0'], ['q0', 'd1', 'd2'], qrels, k=1)
+    excl = per_query_scores(q, c, ['q0'], ['q0', 'd1', 'd2'], qrels, k=1, exclude_same_id=True)
+    assert plain['ndcg_at_1'][0] == 0.0 and excl['ndcg_at_1'][0] == 1.0
+
+
+def test_fit_mask_drops_documents_that_are_queries():
+    from latentbridge.retrieval import fit_mask
+    mask = fit_mask(['a', 'q1', 'b', 'q2'], ['q1', 'q2', 'q3'])
+    assert mask.tolist() == [True, False, True, False]

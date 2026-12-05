@@ -1,0 +1,13 @@
+{
+  "models": {
+    "minilm": {"name": "sentence-transformers/all-MiniLM-L6-v2"},
+    "mpnet": {"name": "sentence-transformers/all-mpnet-base-v2"},
+    "me5": {"name": "intfloat/multilingual-e5-small", "query_prefix": "query: ", "doc_prefix": "passage: "}
+  },
+  "datasets": {
+    "scifact": {"external": "nfcorpus"},
+    "nfcorpus": {"external": "scifact"},
+    "arguana": {"external": "scifact", "ignore_identical_ids": true}
+  },
+  "pairs": [["minilm", "me5"], ["me5", "minilm"], ["mpnet", "me5"], ["me5", "mpnet"]]
+}
