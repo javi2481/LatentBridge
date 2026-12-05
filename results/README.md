@@ -276,3 +276,28 @@ Lectura:
 - **Traducir sigue sin superar al emisor solo con significancia en ninguna condición.** Las únicas dos excepciones numéricas aparecen en ArguAna cuando el receptor (MiniLM, mpnet) es mejor que el emisor (me5) en esa tarea.
 - En ArguAna, MiniLM → me5 con Stiefel (0.440) supera al propio techo de me5 (0.414): el receptor no es necesariamente un techo cuando el emisor es mejor en la tarea.
 - Límites: me5 usa `query: ` / `passage: ` también en ArguAna; su model card sugiere `query: ` en ambos lados para tareas simétricas, así que su techo allí podría estar subestimado (no probado). Solo 3 modelos; un único emisor anisotrópico.
+
+## Elección automática del centrado (sin consultas ni etiquetas)
+
+`bootstrap_e09_auto.json` (misma configuración que la fase 1; las métricas anteriores no cambian, y la configuración por defecto sigue reproduciendo v0.3). `tune_centering` decide, para cada mapa y cada semilla, si centrar o no comparando las dos variantes en una validación interna sobre los **pares de documentos de ajuste** (recall@1 del documento emparejado, 20% de validación). No usa consultas ni relevancia. `stiefel_auto` y `linear_auto` aplican esa elección.
+
+**¿Elige bien?** Se compara con el "oráculo": la variante que realmente rinde más en las consultas de test.
+- **Stiefel: coincide en 98% de las elecciones** (118 de 120: 24 condiciones × 5 semillas). Centra siempre con el emisor anisotrópico (me5) y casi nunca con MiniLM o mpnet. Pérdida frente al oráculo: 0.0008 de nDCG@10 en promedio, 0.011 como máximo.
+- **Lineal: coincide en 44%**, es decir, el criterio no sirve para el lineal. Las dos variantes lineales rinden parecido y la validación de identidad no anticipa cuál busca mejor.
+
+**Resultados** (Holm sobre 24 condiciones):
+
+| Comparación | + significativo | − significativo | No significativo |
+|---|---:|---:|---:|
+| Stiefel auto − lineal auto | 17 | 0 | 7 |
+| Stiefel auto − emisor solo | 0 | 21 | 3 |
+
+Como el criterio elige mal para el lineal, también comparamos Stiefel auto contra **el mejor lineal en test** (oráculo, ventaja injusta para el lineal): Stiefel auto queda arriba en 20 de 24 condiciones. Las 4 excepciones (−0.010 a −0.019) son todas con me5 como emisor, en SciFact y NFCorpus.
+
+Las 3 condiciones no significativas contra el emisor solo son de ArguAna con ajuste en el corpus: me5→MiniLM (+0.015), me5→mpnet (+0.010) y mpnet→me5 (−0.022).
+
+Lectura:
+- **Un mapa ortonormal con la decisión de centrado tomada solo con documentos funciona en todas las condiciones probadas.** Recupera el colapso del emisor anisotrópico y conserva la ventaja con emisores isotrópicos, sin ver consultas ni etiquetas.
+- Esto convierte el hallazgo de la fase 1 en una receta: "traslación si hace falta + rotación", decidida automáticamente.
+- El resultado negativo se mantiene: en ninguna condición traducir supera al emisor solo con significancia.
+- Límites: la regla se validó con 3 modelos y un único emisor anisotrópico; la ventaja frente al lineal depende en parte de que la elección automática del lineal es mala (contra el lineal oráculo, 20/24).
