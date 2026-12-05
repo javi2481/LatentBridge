@@ -121,7 +121,7 @@ Recall@1 sobre 1000 pares de evaluación (azar = 0.001). El mapa de Stiefel cons
 | Sin alinear | 0.000 | 0.001 |
 | Control mezclado | 0.0001 | 0.002 |
 
-Con datos reales, el mapa ortonormal supera al lineal libre en unos 10 puntos, al revés que en el generador sintético. Es coherente con la literatura de alineación de embeddings de palabras (Xing et al., 2015; Smith et al., 2017), donde la restricción ortogonal actúa como regularización. Límites: son vectores de palabras estáticos, no estados ocultos de LLM; ambos modelos usan el mismo algoritmo (GloVe); no se ajustaron hiperparámetros (ridge fijo en 1e-3, 256 anclas), así que el lineal y la representación relativa podrían mejorar con ajuste.
+Con datos reales, el mapa ortonormal supera al lineal libre en unos 10 puntos, al revés que en el generador sintético. Es coherente con la literatura de alineación de embeddings de palabras (Xing et al., 2015; Smith et al., 2017), donde la restricción ortogonal actúa como regularización. Límites: son vectores de palabras estáticos, no estados ocultos de LLM; ambos modelos usan el mismo algoritmo (GloVe); la tabla usa ridge fijo en 1e-3 y 256 anclas. Con ajuste de hiperparámetros sobre validación interna (`--tune`, sin tocar los pares de evaluación), el lineal sube a 0.491 y la relativa a 0.232; Stiefel sigue primero (ver [results/README.md](results/README.md)).
 
 ## Documentación
 

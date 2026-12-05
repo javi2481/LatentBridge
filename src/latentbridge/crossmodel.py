@@ -60,14 +60,50 @@ def recall(query, corpus, k=1):
     return float(np.mean(better < k))
 
 
-def evaluate(a, b, train_frac=0.5, anchors=256, seed=0):
+RIDGE_GRID = (1e-5, 1e-4, 1e-3, 1e-2, 1e-1)
+ANCHOR_GRID = (64, 128, 256, 512, 1024, 2048)
+
+
+def split_indices(n, train_frac, seed):
+    """Train/test split used by `evaluate` (same RNG stream, so results stay comparable)."""
+    order = np.random.default_rng(seed).permutation(n)
+    cut = int(n * train_frac)
+    return order[:cut], order[cut:]
+
+
+def _inner_split(a_tr, b_tr, val_frac, seed):
+    """Split TRAINING pairs into fit/validation; test pairs are never passed in."""
+    order = np.random.default_rng([seed, 1]).permutation(len(a_tr))
+    cut = int(len(a_tr) * (1 - val_frac))
+    f, v = order[:cut], order[cut:]
+    return a_tr[f], b_tr[f], a_tr[v], b_tr[v]
+
+
+def tune_ridge(a_tr, b_tr, grid=RIDGE_GRID, val_frac=0.2, seed=0):
+    """Pick the ridge value with the best validation recall@1, using training pairs only."""
+    fa, fb, va, vb = _inner_split(a_tr, b_tr, val_frac, seed)
+    scores = {str(r): recall(va @ fit_linear(fa, fb, r), vb) for r in grid}
+    best = max(grid, key=lambda r: scores[str(r)])  # first (smallest) wins ties
+    return best, scores
+
+
+def tune_anchors(a_tr, b_tr, grid=ANCHOR_GRID, val_frac=0.2, seed=0):
+    """Pick the anchor count for Relative Representations, using training pairs only.
+    Anchors come from the fit part; grid values above the available rows are capped."""
+    fa, fb, va, vb = _inner_split(a_tr, b_tr, val_frac, seed)
+    cands = sorted({min(m, len(fa)) for m in grid})
+    scores = {str(m): recall(va @ fa[:m].T, vb @ fb[:m].T) for m in cands}
+    best = max(cands, key=lambda m: scores[str(m)])
+    return best, scores
+
+
+def evaluate(a, b, train_frac=0.5, anchors=256, seed=0, tune=False):
     a, b = rows_unit(a), rows_unit(b)
     if len(a) != len(b) or len(a) < 20:
         raise ValueError('Need at least 20 paired rows')
+    tr, te = split_indices(len(a), train_frac, seed)
     rng = np.random.default_rng(seed)
-    order = rng.permutation(len(a))
-    cut = int(len(a) * train_frac)
-    tr, te = order[:cut], order[cut:]
+    rng.permutation(len(a))  # keep the RNG stream identical to v0.2 for the shuffled control
     a_tr, b_tr, a_te, b_te = a[tr], b[tr], a[te], b[te]
     r = fit_stiefel(a_tr, b_tr)
     w = fit_linear(a_tr, b_tr)
@@ -81,9 +117,19 @@ def evaluate(a, b, train_frac=0.5, anchors=256, seed=0):
     if a.shape[1] == b.shape[1]:
         out['no_alignment'] = {'recall_at_1': recall(a_te, b_te), 'recall_at_10': recall(a_te, b_te, 10)}
     frame = r if r.shape[0] >= r.shape[1] else r.T
-    return {'train_pairs': len(tr), 'test_pairs': len(te), 'anchors': m,
-            'chance_recall_at_1': 1 / len(te), 'stiefel_map_defect': stiefel_defect(frame),
-            'methods': out}
+    result = {'train_pairs': len(tr), 'test_pairs': len(te), 'anchors': m,
+              'chance_recall_at_1': 1 / len(te), 'stiefel_map_defect': stiefel_defect(frame),
+              'methods': out}
+    if tune:
+        best_r, r_scores = tune_ridge(a_tr, b_tr, seed=seed)
+        best_m, m_scores = tune_anchors(a_tr, b_tr, seed=seed)
+        q = a_te @ fit_linear(a_tr, b_tr, best_r)  # refit on all training pairs
+        out['linear_tuned'] = {'recall_at_1': recall(q, b_te), 'recall_at_10': recall(q, b_te, 10)}
+        ra, rb = a_te @ a_tr[:best_m].T, b_te @ b_tr[:best_m].T
+        out['relative_tuned'] = {'recall_at_1': recall(ra, rb), 'recall_at_10': recall(ra, rb, 10)}
+        result['tuning'] = {'ridge': best_r, 'anchors': best_m, 'val_frac': 0.2,
+                            'val_recall_at_1_by_ridge': r_scores, 'val_recall_at_1_by_anchors': m_scores}
+    return result
 
 
 def run_synthetic(seeds=(0, 1, 2), distortions=(0.0, 0.25, 0.5, 0.75, 1.0),
@@ -98,9 +144,15 @@ def run_synthetic(seeds=(0, 1, 2), distortions=(0.0, 0.25, 0.5, 0.75, 1.0),
             'seeds': list(seeds), 'rows': n, 'dim_a': dim_a, 'dim_b': dim_b, 'levels': levels}
 
 
-def run_files(path_a, path_b, seeds=(0, 1, 2)):
+def run_files(path_a, path_b, seeds=(0, 1, 2), tune=False):
     from .multiseed import summarize
     a, b = np.load(path_a), np.load(path_b)
-    return {'scope': 'user-supplied embeddings (paired rows)', 'files': [str(path_a), str(path_b)],
-            'rows': int(len(a)), 'dim_a': int(a.shape[1]), 'dim_b': int(b.shape[1]), 'seeds': list(seeds),
-            'summary': summarize([evaluate(a, b, seed=s) for s in seeds])}
+    runs = [evaluate(a, b, seed=s, tune=tune) for s in seeds]
+    out = {'scope': 'user-supplied embeddings (paired rows)', 'files': [str(path_a), str(path_b)],
+           'rows': int(len(a)), 'dim_a': int(a.shape[1]), 'dim_b': int(b.shape[1]), 'seeds': list(seeds),
+           'summary': summarize(runs)}
+    if tune:
+        out['tuning_grid'] = {'ridge': list(RIDGE_GRID), 'anchors': list(ANCHOR_GRID),
+                              'selection': 'validation recall@1 on 20% of training pairs; test pairs unused'}
+        out['tuning_per_seed'] = [r['tuning'] for r in runs]
+    return out
