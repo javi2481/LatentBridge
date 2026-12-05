@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (2026-12-05)
+
+Robustness of E09 and a working recipe for the orthonormal map: reverse direction, a second sender, a third dataset, centered maps and a label-free centering choice (#10, #11).
 
 ### Added
 - E09 phase 1: configurable `bootstrap_e09.py` (`configs/e09_phase1.json`), reverse direction and a second sender (4 independent pairs), ArguAna as third dataset (24 conditions).

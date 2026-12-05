@@ -47,6 +47,8 @@ El tensor original nunca se modifica para auditarlo. La compresión (reconstrucc
 | Chequeo de independencia entre modelos (coordenadas compartidas) | **Ejecutado** |
 | E09: recuperación entre modelos en BEIR SciFact y NFCorpus (nDCG@10, Recall@10) | **Ejecutado** |
 | E09: intervalos de confianza por consulta (bootstrap pareado, Holm) | **Ejecutado** |
+| E09 fase 1: dirección inversa, segundo emisor, ArguAna (24 condiciones) | **Ejecutado** (v0.4) |
+| Mapas centrados y elección automática del centrado sin consultas ni etiquetas | **Ejecutado** (v0.4) |
 | Estados ocultos de LLM / comunicación multiagente | Pendiente |
 
 **La cuantización de referencia no es SEMQ, y la memoria compartida de referencia no es PMTP.** No se simula una integración exitosa. El modo `--upstream` falla explícitamente si las dependencias no están disponibles.
@@ -165,9 +167,15 @@ Los mapas se ajustan con documentos (del corpus buscado o de otro corpus), nunca
 - Traducir queda significativamente **por debajo de usar el emisor solo** en 12 de 12 (Stiefel) y 11 de 12 (lineal).
 - Con el par independiente, el mejor mapeo recupera ~75% del techo con ajuste en el corpus y ~52% con un corpus externo.
 
-**Actualización posterior (fase 1, ver [results/README.md](results/README.md)):** con 4 pares en ambas direcciones y un tercer dataset (ArguAna), la rotación pura **colapsa cuando el emisor es anisotrópico** (multilingual-e5-small, coseno medio 0.82): Stiefel queda por debajo del lineal en 12 de 12 condiciones con ese emisor. Centrar antes de rotar (traslación + rotación) lo corrige, y el mapa ortonormal centrado supera al lineal centrado en 17 de 24 condiciones sin perder en ninguna. Traducir sigue sin superar al emisor solo con significancia en ninguna condición. La decisión de centrar se puede tomar sin consultas ni etiquetas (validación interna con documentos): para Stiefel coincide con la mejor opción en 98% de los casos, y el mapa ortonormal resultante supera al lineal en 17 de 24 condiciones sin perder en ninguna.
-
 **Qué significa para la hipótesis de POLYDIM.** La restricción ortonormal es un buen sesgo para traducir entre espacios de modelos distintos: iguala o mejora al mapeo libre, siempre que los espacios se centren antes (una rotación pura no alcanza con emisores anisotrópicos). Pero traducir pierde calidad de forma clara, más aún entre modelos realmente independientes o con un mapa ajustado en otro dominio, y nunca superó a que el emisor trabaje en su propio espacio. Límites: embeddings de oraciones (no estados ocultos de LLM), un solo emisor, un solo par independiente, dos datasets de ~300 consultas. No es una validación de POLYDIM ni de PMTP, que sigue sin ejecutarse.
+
+## Resultados v0.4 (robustez de E09, medidos)
+
+Detalle en [results/README.md](results/README.md) (secciones "Fase 1" y "Elección automática del centrado"). 24 condiciones: MiniLM ↔ multilingual-e5-small y mpnet ↔ multilingual-e5-small, en SciFact, NFCorpus y ArguAna, con ajuste en el corpus o externo; bootstrap pareado y Holm.
+
+Con 4 pares en ambas direcciones y un tercer dataset (ArguAna), la rotación pura **colapsa cuando el emisor es anisotrópico** (multilingual-e5-small, coseno medio 0.82): Stiefel queda por debajo del lineal en 12 de 12 condiciones con ese emisor. Centrar antes de rotar (traslación + rotación) lo corrige, y el mapa ortonormal centrado supera al lineal centrado en 17 de 24 condiciones sin perder en ninguna. Traducir sigue sin superar al emisor solo con significancia en ninguna condición. La decisión de centrar se puede tomar sin consultas ni etiquetas (validación interna con documentos): para Stiefel coincide con la mejor opción en 98% de los casos, y el mapa ortonormal resultante supera al lineal en 17 de 24 condiciones sin perder en ninguna.
+
+**Qué significa (v0.4).** La restricción ortonormal funciona como receta si se le agrega una traslación cuando el emisor es anisotrópico, y esa decisión puede tomarse automáticamente sin consultas ni etiquetas. Lo que no cambia: traducir no supera al emisor trabajando en su propio espacio. Límites: 3 modelos, un único emisor anisotrópico, embeddings de oraciones (no estados ocultos de LLM).
 
 ## Documentación
 
