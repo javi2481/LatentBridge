@@ -75,3 +75,23 @@ Ridge (1e-5 … 1e-1) y cantidad de anclas (64 … 2048) se eligen por recall@1 
 | Control mezclado | 0.0001 | 0.002 |
 
 El ajuste mejora al lineal en ~3 puntos y a la relativa en ~6, pero Stiefel sigue ~7 puntos arriba. Ambos valores elegidos quedaron en el borde de la grilla; una prueba exploratoria solo sobre validación (semillas 0–2) con ridge 1e-8 y 1e-6 y con 4096/8000 anclas mostró meseta (lineal 0.625–0.645 sin cambios; relativa +0.01 como máximo, frente a 0.68–0.69 de Stiefel en la misma validación), así que extender la grilla no cambia la conclusión. El recall de validación es más alto que el de evaluación porque hay 2.000 candidatos en lugar de 10.000.
+
+## E07 con modelos de oraciones (SciFact)
+
+Textos: los primeros 5.000 documentos del corpus SciFact de BEIR (título + abstract; Wadden et al. 2020, CC BY-NC 2.0; `scripts/scifact_texts.py`). Embeddings con `scripts/make_embeddings.py`; modelos, commits de Hugging Face y versiones (torch 2.15.0+cpu, transformers 5.26.0, sentence-transformers 6.3.0) quedan en `embedding_meta` de cada JSON. 2.500 pares para ajustar y 2.500 para evaluar (azar = 0.0004), 5 semillas, `--tune`.
+
+| Método | MiniLM-L6 (384) → bge-small-v1.5 (384) | MiniLM-L6 (384) → mpnet-base-v2 (768) |
+|---|---:|---:|
+| Stiefel | **0.997 ± 0.001** | **0.998 ± 0.000** |
+| Lineal ridge 1e-3 | 0.962 ± 0.004 | 0.984 ± 0.002 |
+| Lineal ajustado (ridge 1e-5) | 0.992 ± 0.002 | 0.995 ± 0.002 |
+| Relativa 256 anclas | 0.143 ± 0.018 | 0.767 ± 0.015 |
+| Relativa ajustada (512–2000 anclas) | 0.171 ± 0.016 | 0.820 ± 0.013 |
+| Sin alinear | 0.572 ± 0.010 | n/a (dimensiones distintas) |
+| Control mezclado | 0.001 | 0.001 |
+
+Recall@1. Recall@10 de Stiefel y lineal = 1.000 en ambos pares.
+
+Lectura: Stiefel queda primero también con modelos de oraciones, pero la tarea está **saturada**: identificar cuál de 2.500 abstracts es cuál es fácil porque los abstracts son muy distintos entre sí, así que la diferencia con el lineal ajustado (0.3–0.5 puntos) es chica y poco informativa. La tarea de recuperación con consultas (E09) es la prueba más exigente.
+
+Hallazgo inesperado: MiniLM y bge-small **sin alinear** recuperan 57%. Las coordenadas se corresponden: la correlación media entre la misma dimensión de ambos modelos es 0.25 (0.003 con dimensiones permutadas). Es compatible con una inicialización común de ambos modelos, pero no lo verificamos. Ese par es más fácil que dos modelos independientes; el par con mpnet (otra arquitectura, otra dimensión) no tiene ese atajo. La representación relativa rinde mal con bge (0.17) y bien con mpnet (0.82); una hipótesis no probada es la anisotropía de bge (cosenos altos entre cualquier par de textos), que aplana los cosenos a las anclas.
