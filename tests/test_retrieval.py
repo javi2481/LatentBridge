@@ -37,3 +37,44 @@ def test_evaluate_retrieval_rotation_reaches_ceiling_and_shuffle_fails():
     assert out['stiefel']['ndcg_at_10'] == pytest.approx(out['ceiling_b']['ndcg_at_10'], abs=0.05)
     assert out['shuffled_control']['ndcg_at_10'] < 0.2
     assert out['floor_unaligned']['ndcg_at_10'] < 0.2
+
+
+def test_per_query_scores_average_to_score_run():
+    from latentbridge.retrieval import per_query_scores
+    rng = np.random.default_rng(0)
+    q, c = rng.normal(size=(30, 8)), rng.normal(size=(50, 8))
+    qids, dids = [f'q{i}' for i in range(30)], [f'd{i}' for i in range(50)]
+    qrels = {f'q{i}': {f'd{i}': 1, f'd{i + 1}': 2} for i in range(0, 30, 2)}
+    pq = per_query_scores(q, c, qids, dids, qrels)
+    agg = score_run(q, c, qids, dids, qrels)
+    assert pq['query_ids'] == [f'q{i}' for i in range(0, 30, 2)]
+    assert np.mean(pq['ndcg_at_10']) == pytest.approx(agg['ndcg_at_10'])
+    assert np.mean(pq['recall_at_10']) == pytest.approx(agg['recall_at_10'])
+
+
+def test_paired_bootstrap_constant_and_null_differences():
+    from latentbridge.retrieval import paired_bootstrap
+    const = paired_bootstrap(np.full(50, 0.1), n_boot=500, seed=0)
+    assert const['mean_diff'] == pytest.approx(0.1)
+    assert const['ci_low'] == pytest.approx(0.1) and const['ci_high'] == pytest.approx(0.1)
+    assert const['p_two_sided'] < 0.01
+    null = paired_bootstrap(np.tile([0.2, -0.2], 100), n_boot=2000, seed=0)
+    assert null['ci_low'] < 0 < null['ci_high'] and null['p_two_sided'] > 0.5
+    assert paired_bootstrap(np.arange(10.0), n_boot=300, seed=3) == paired_bootstrap(np.arange(10.0), n_boot=300, seed=3)
+
+
+def test_holm_adjustment_is_monotone_and_capped():
+    from latentbridge.retrieval import holm
+    adj = holm([0.01, 0.04, 0.03, 0.5])
+    assert adj == pytest.approx([0.04, 0.09, 0.09, 0.5])
+    assert all(0 <= p <= 1 for p in holm([0.6, 0.7]))
+
+
+def test_build_methods_names():
+    from latentbridge.retrieval import build_methods
+    a, b = synthetic_pair(n=400, dim_a=16, dim_b=16, distortion=0.5, seed=0)
+    m = build_methods(a[:20], b[:20], a[20:120], b[20:120], a[120:], b[120:], seed=0)
+    assert {'ceiling_b', 'a_native', 'floor_unaligned', 'stiefel', 'linear_tuned', 'relative_tuned',
+            'shuffled_control'} <= set(m['methods'])
+    q, c = m['methods']['stiefel']
+    assert q.shape == (20, 16) and c.shape == (100, 16)

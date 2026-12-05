@@ -196,3 +196,30 @@ Lectura:
 - **Stiefel le gana al lineal ajustado en las 4 condiciones** (1–3 puntos) y en E07. Sumando todo E09, Stiefel gana en 10 de 12 condiciones; las 2 excepciones son MiniLM→bge en SciFact.
 - Sigue sin haber ningún mapeo que supere a usar el modelo A solo.
 - Límites: un solo par independiente, un solo emisor (MiniLM), sin intervalos por consulta. Las diferencias Stiefel−lineal son chicas en valor absoluto, aunque consistentes.
+
+## E09: intervalos de confianza por consulta (bootstrap pareado)
+
+`scripts/bootstrap_e09.py` → `bootstrap_e09.json`. Reconstruye las 12 condiciones de E09 desde la caché de embeddings (mismos mapas y semillas; los promedios coinciden exactamente con los JSON publicados), promedia el nDCG@10 de cada consulta sobre las 5 semillas y hace bootstrap pareado sobre consultas (10.000 remuestreos, intervalo percentil 95%). Los p-valores se corrigen por Holm dentro de cada comparación (12 condiciones).
+
+**Stiefel − lineal ajustado** (nDCG@10):
+
+| Dataset | Par | Ajuste | Diferencia [IC 95%] | p Holm |
+|---|---|---|---:|---:|
+| SciFact | MiniLM→bge | corpus | −0.022 [−0.042, −0.001] | 0.16 |
+| SciFact | MiniLM→bge | externo | −0.008 [−0.035, +0.017] | 0.77 |
+| SciFact | MiniLM→mpnet | corpus | +0.028 [+0.011, +0.045] | 0.005 |
+| SciFact | MiniLM→mpnet | externo | +0.068 [+0.046, +0.090] | < 0.001 |
+| SciFact | MiniLM→me5 | corpus | +0.011 [−0.014, +0.037] | 0.77 |
+| SciFact | MiniLM→me5 | externo | +0.026 [−0.002, +0.054] | 0.20 |
+| NFCorpus | MiniLM→bge | corpus | +0.023 [+0.008, +0.038] | 0.018 |
+| NFCorpus | MiniLM→bge | externo | +0.021 [+0.006, +0.036] | 0.022 |
+| NFCorpus | MiniLM→mpnet | corpus | +0.025 [+0.013, +0.038] | < 0.001 |
+| NFCorpus | MiniLM→mpnet | externo | +0.040 [+0.029, +0.051] | < 0.001 |
+| NFCorpus | MiniLM→me5 | corpus | +0.024 [+0.009, +0.039] | 0.008 |
+| NFCorpus | MiniLM→me5 | externo | +0.020 [+0.007, +0.034] | 0.018 |
+
+Lectura:
+- **Stiefel supera al lineal ajustado con significancia (Holm < 0.05) en 8 de 12 condiciones**: las 6 de NFCorpus y las 2 de MiniLM→mpnet en SciFact. En las otras 4 no hay diferencia significativa; el lineal **no** gana significativamente en ninguna. La ventaja de 10/12 que contábamos antes, en crudo, era en parte ruido: queda en 8/12.
+- En el par independiente (me5), Stiefel gana con significancia en NFCorpus pero no en SciFact (intervalos que tocan el cero).
+- **Traducir contra usar el modelo A solo:** Stiefel queda significativamente por debajo de A en las 12 condiciones (Holm < 0.005), y el lineal en 11 de 12 (la excepción, MiniLM→bge en SciFact con ajuste en el corpus, no es significativa: −0.015 [−0.046, +0.015]). El resultado negativo se sostiene.
+- Límites: el bootstrap toma las consultas como la fuente de variación; la variación por semilla del mapa se promedia, no se modela. Son 300–323 consultas por dataset y un solo emisor (MiniLM).
