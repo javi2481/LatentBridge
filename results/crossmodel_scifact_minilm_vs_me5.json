@@ -1,0 +1,358 @@
+{
+  "scope": "user-supplied embeddings (paired rows)",
+  "files": [
+    "data\\st_minilm_me5\\a.npy",
+    "data\\st_minilm_me5\\b.npy"
+  ],
+  "rows": 5000,
+  "dim_a": 384,
+  "dim_b": 384,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "summary": {
+    "anchors": {
+      "mean": 256.0,
+      "std": 0.0,
+      "min": 256.0,
+      "max": 256.0
+    },
+    "chance_recall_at_1": {
+      "mean": 0.0004,
+      "std": 0.0,
+      "min": 0.0004,
+      "max": 0.0004
+    },
+    "methods.linear.recall_at_1": {
+      "mean": 0.8540800000000001,
+      "std": 0.002007984063681801,
+      "min": 0.8512,
+      "max": 0.8568
+    },
+    "methods.linear.recall_at_10": {
+      "mean": 0.9792799999999999,
+      "std": 0.00235626823600371,
+      "min": 0.9768,
+      "max": 0.982
+    },
+    "methods.linear_tuned.recall_at_1": {
+      "mean": 0.94528,
+      "std": 0.0039939954932373045,
+      "min": 0.9408,
+      "max": 0.95
+    },
+    "methods.linear_tuned.recall_at_10": {
+      "mean": 0.99584,
+      "std": 0.0009633275663033651,
+      "min": 0.9948,
+      "max": 0.9972
+    },
+    "methods.no_alignment.recall_at_1": {
+      "mean": 0.00016,
+      "std": 0.00021908902300206645,
+      "min": 0.0,
+      "max": 0.0004
+    },
+    "methods.no_alignment.recall_at_10": {
+      "mean": 0.0048000000000000004,
+      "std": 0.0006324555320336758,
+      "min": 0.004,
+      "max": 0.0056
+    },
+    "methods.relative.recall_at_1": {
+      "mean": 0.09072,
+      "std": 0.013465214443149432,
+      "min": 0.074,
+      "max": 0.1052
+    },
+    "methods.relative.recall_at_10": {
+      "mean": 0.31048,
+      "std": 0.032952571978526954,
+      "min": 0.276,
+      "max": 0.3544
+    },
+    "methods.relative_tuned.recall_at_1": {
+      "mean": 0.11280000000000001,
+      "std": 0.01023718711365578,
+      "min": 0.0988,
+      "max": 0.122
+    },
+    "methods.relative_tuned.recall_at_10": {
+      "mean": 0.36151999999999995,
+      "std": 0.017555398030235606,
+      "min": 0.3424,
+      "max": 0.3804
+    },
+    "methods.shuffled_control.recall_at_1": {
+      "mean": 0.0009600000000000001,
+      "std": 0.0008294576541331088,
+      "min": 0.0004,
+      "max": 0.0024
+    },
+    "methods.shuffled_control.recall_at_10": {
+      "mean": 0.00472,
+      "std": 0.0026442390209661455,
+      "min": 0.0024,
+      "max": 0.0092
+    },
+    "methods.stiefel.recall_at_1": {
+      "mean": 0.9699199999999999,
+      "std": 0.002805708466680033,
+      "min": 0.9676,
+      "max": 0.9748
+    },
+    "methods.stiefel.recall_at_10": {
+      "mean": 0.99992,
+      "std": 0.00017888543819996348,
+      "min": 0.9996,
+      "max": 1.0
+    },
+    "stiefel_map_defect": {
+      "mean": 7.745836686880982e-14,
+      "std": 1.370372009926037e-15,
+      "min": 7.579573509392095e-14,
+      "max": 7.952214484076741e-14
+    },
+    "test_pairs": {
+      "mean": 2500.0,
+      "std": 0.0,
+      "min": 2500.0,
+      "max": 2500.0
+    },
+    "train_pairs": {
+      "mean": 2500.0,
+      "std": 0.0,
+      "min": 2500.0,
+      "max": 2500.0
+    },
+    "tuning.anchors": {
+      "mean": 1414.4,
+      "std": 534.577216125042,
+      "min": 1024.0,
+      "max": 2000.0
+    },
+    "tuning.ridge": {
+      "mean": 2.8000000000000003e-05,
+      "std": 4.024922359499622e-05,
+      "min": 1e-05,
+      "max": 0.0001
+    },
+    "tuning.val_frac": {
+      "mean": 0.2,
+      "std": 0.0,
+      "min": 0.2,
+      "max": 0.2
+    },
+    "tuning.val_recall_at_1_by_anchors.1024": {
+      "mean": 0.22000000000000003,
+      "std": 0.04338202392696773,
+      "min": 0.17,
+      "max": 0.27
+    },
+    "tuning.val_recall_at_1_by_anchors.128": {
+      "mean": 0.1692,
+      "std": 0.036403296554021046,
+      "min": 0.11,
+      "max": 0.2
+    },
+    "tuning.val_recall_at_1_by_anchors.2000": {
+      "mean": 0.22240000000000001,
+      "std": 0.02547155275989275,
+      "min": 0.198,
+      "max": 0.262
+    },
+    "tuning.val_recall_at_1_by_anchors.256": {
+      "mean": 0.1972,
+      "std": 0.034193566646373706,
+      "min": 0.144,
+      "max": 0.23
+    },
+    "tuning.val_recall_at_1_by_anchors.512": {
+      "mean": 0.2084,
+      "std": 0.03253920712002675,
+      "min": 0.166,
+      "max": 0.24
+    },
+    "tuning.val_recall_at_1_by_anchors.64": {
+      "mean": 0.13640000000000002,
+      "std": 0.020899760764181013,
+      "min": 0.11,
+      "max": 0.162
+    },
+    "tuning.val_recall_at_1_by_ridge.0.0001": {
+      "mean": 0.9800000000000001,
+      "std": 0.006000000000000005,
+      "min": 0.974,
+      "max": 0.99
+    },
+    "tuning.val_recall_at_1_by_ridge.0.001": {
+      "mean": 0.9423999999999999,
+      "std": 0.007127411872482134,
+      "min": 0.934,
+      "max": 0.95
+    },
+    "tuning.val_recall_at_1_by_ridge.0.01": {
+      "mean": 0.5624,
+      "std": 0.020755722102591335,
+      "min": 0.536,
+      "max": 0.586
+    },
+    "tuning.val_recall_at_1_by_ridge.0.1": {
+      "mean": 0.06920000000000001,
+      "std": 0.008438009243891596,
+      "min": 0.06,
+      "max": 0.082
+    },
+    "tuning.val_recall_at_1_by_ridge.1e-05": {
+      "mean": 0.9812,
+      "std": 0.0068702256149270734,
+      "min": 0.976,
+      "max": 0.992
+    }
+  },
+  "embedding_meta": {
+    "texts_file": "data\\scifact\\texts.txt",
+    "rows": 5000,
+    "versions": {
+      "python": "3.12.10",
+      "numpy": "2.5.5",
+      "torch": "2.15.0+cpu",
+      "transformers": "5.26.0",
+      "sentence_transformers": "6.3.0"
+    },
+    "prefix_a": "",
+    "model_a": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision_a": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "max_seq_length_a": 256,
+    "dim_a": 384,
+    "prefix_b": "passage: ",
+    "model_b": "intfloat/multilingual-e5-small",
+    "revision_b": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "max_seq_length_b": 512,
+    "dim_b": 384
+  },
+  "tuning_grid": {
+    "ridge": [
+      1e-05,
+      0.0001,
+      0.001,
+      0.01,
+      0.1
+    ],
+    "anchors": [
+      64,
+      128,
+      256,
+      512,
+      1024,
+      2048
+    ],
+    "selection": "validation recall@1 on 20% of training pairs; test pairs unused"
+  },
+  "tuning_per_seed": [
+    {
+      "ridge": 1e-05,
+      "anchors": 1024,
+      "val_frac": 0.2,
+      "val_recall_at_1_by_ridge": {
+        "1e-05": 0.976,
+        "0.0001": 0.974,
+        "0.001": 0.944,
+        "0.01": 0.56,
+        "0.1": 0.082
+      },
+      "val_recall_at_1_by_anchors": {
+        "64": 0.122,
+        "128": 0.198,
+        "256": 0.21,
+        "512": 0.24,
+        "1024": 0.27,
+        "2000": 0.262
+      }
+    },
+    {
+      "ridge": 1e-05,
+      "anchors": 2000,
+      "val_frac": 0.2,
+      "val_recall_at_1_by_ridge": {
+        "1e-05": 0.992,
+        "0.0001": 0.99,
+        "0.001": 0.948,
+        "0.01": 0.58,
+        "0.1": 0.06
+      },
+      "val_recall_at_1_by_anchors": {
+        "64": 0.138,
+        "128": 0.166,
+        "256": 0.184,
+        "512": 0.182,
+        "1024": 0.17,
+        "2000": 0.202
+      }
+    },
+    {
+      "ridge": 1e-05,
+      "anchors": 1024,
+      "val_frac": 0.2,
+      "val_recall_at_1_by_ridge": {
+        "1e-05": 0.978,
+        "0.0001": 0.978,
+        "0.001": 0.934,
+        "0.01": 0.586,
+        "0.1": 0.072
+      },
+      "val_recall_at_1_by_anchors": {
+        "64": 0.15,
+        "128": 0.2,
+        "256": 0.23,
+        "512": 0.232,
+        "1024": 0.248,
+        "2000": 0.224
+      }
+    },
+    {
+      "ridge": 1e-05,
+      "anchors": 1024,
+      "val_frac": 0.2,
+      "val_recall_at_1_by_ridge": {
+        "1e-05": 0.984,
+        "0.0001": 0.98,
+        "0.001": 0.936,
+        "0.01": 0.55,
+        "0.1": 0.068
+      },
+      "val_recall_at_1_by_anchors": {
+        "64": 0.162,
+        "128": 0.172,
+        "256": 0.218,
+        "512": 0.222,
+        "1024": 0.232,
+        "2000": 0.226
+      }
+    },
+    {
+      "ridge": 0.0001,
+      "anchors": 2000,
+      "val_frac": 0.2,
+      "val_recall_at_1_by_ridge": {
+        "1e-05": 0.976,
+        "0.0001": 0.978,
+        "0.001": 0.95,
+        "0.01": 0.536,
+        "0.1": 0.064
+      },
+      "val_recall_at_1_by_anchors": {
+        "64": 0.11,
+        "128": 0.11,
+        "256": 0.144,
+        "512": 0.166,
+        "1024": 0.18,
+        "2000": 0.198
+      }
+    }
+  ]
+}

@@ -159,3 +159,40 @@ Lectura, junto con SciFact:
 - **Stiefel le gana al lineal en las 4 condiciones de NFCorpus** (2–4 puntos). En total, Stiefel gana en 6 de 8 condiciones; las dos excepciones son MiniLM→bge en SciFact (el lineal gana por 2 puntos con ajuste transductivo; con ajuste externo es casi un empate).
 - El prefijo de consulta de bge sube el techo 0.003 en NFCorpus y lo baja 0.015 en SciFact: efecto chico y de signo variable.
 - Límites: dos datasets, un solo modelo emisor (MiniLM) y diferencias de pocos puntos sin intervalos por consulta.
+
+## Par de modelos independiente: MiniLM vs multilingual-e5-small
+
+**Chequeo de independencia** (descartable, no versionado; 1.000 abstracts de SciFact, 384 dimensiones; correlación media entre la misma coordenada de MiniLM y del candidato, y recall@1 sin alinear):
+
+| Candidato | Correlación misma coordenada | Con coordenadas permutadas | Recall@1 sin alinear |
+|---|---:|---:|---:|
+| BAAI/bge-small-en-v1.5 | 0.249 | 0.006 | 0.667 |
+| thenlper/gte-small | 0.264 | −0.003 | 0.703 |
+| intfloat/e5-small-v2 | 0.299 | −0.001 | 0.846 |
+| intfloat/multilingual-e5-small | **0.002** | 0.005 | **0.000** |
+
+Los tres modelos ingleses de 384 dimensiones comparten coordenadas con all-MiniLM-L6-v2; es compatible con que todos partan de checkpoints de la familia MiniLM (no verificado en sus model cards). Por eso los pares "MiniLM vs bge" anteriores no son modelos independientes. multilingual-e5-small (tokenizer XLM-R) no comparte coordenadas: es el par independiente que usamos acá. Siguiendo su model card, los documentos llevan `passage: ` y las consultas `query: ` (`--prefix-b`, `--doc-prefix-b`, `--query-prefix-b`).
+
+**E07** (`crossmodel_scifact_minilm_vs_me5.json`, 5.000 abstracts, 5 semillas, recall@1): Stiefel **0.970 ± 0.003**, lineal ajustado 0.945 ± 0.004, lineal ridge 1e-3 0.854, relativa ajustada 0.113, sin alinear 0.000, control 0.001.
+
+**E09** (`retrieval_{scifact,nfcorpus}_minilm_to_me5.json`, nDCG@10):
+
+| | SciFact | NFCorpus |
+|---|---:|---:|
+| Techo: e5 directo | 0.681 | 0.311 |
+| Solo MiniLM | 0.648 | 0.319 |
+| Piso: sin alinear | 0.002 | 0.008 |
+| Stiefel, ajuste en el corpus | **0.510** | **0.231** |
+| Lineal ajustado, ajuste en el corpus | 0.499 | 0.207 |
+| Stiefel, ajuste externo | **0.353** | **0.161** |
+| Lineal ajustado, ajuste externo | 0.327 | 0.140 |
+| Relativa ajustada (corpus / externo) | 0.086 / 0.082 | 0.078 / 0.055 |
+| Control mezclado | ≤ 0.001 | ≤ 0.012 |
+
+Desvíos ≤ 0.007.
+
+Lectura:
+- Con modelos realmente independientes, el piso sin alinear es cero, como debe ser, y traducir **cuesta mucho más**: el mejor mapeo llega a ~75% del techo con ajuste en el corpus (antes 83–88%) y a ~52% con ajuste externo (antes 73–77%). Parte del buen rendimiento anterior venía de las coordenadas compartidas.
+- **Stiefel le gana al lineal ajustado en las 4 condiciones** (1–3 puntos) y en E07. Sumando todo E09, Stiefel gana en 10 de 12 condiciones; las 2 excepciones son MiniLM→bge en SciFact.
+- Sigue sin haber ningún mapeo que supere a usar el modelo A solo.
+- Límites: un solo par independiente, un solo emisor (MiniLM), sin intervalos por consulta. Las diferencias Stiefel−lineal son chicas en valor absoluto, aunque consistentes.
