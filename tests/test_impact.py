@@ -69,3 +69,18 @@ def test_semq_floor_flags_a_replaced_row_but_not_the_identity():
     p[11] = rows_unit(rng.normal(size=(1, 32)))[0]
     one = semq_floor_flags(c, p, ids, seed=0)
     assert one['flagged'].tolist() == [i == 11 for i in range(64)]
+
+
+def test_perturbations_skip_a_semq_level_with_no_uniform_that_fits(monkeypatch):
+    """If no uniform width fits SEMQ's byte budget, the level is kept without a matched baseline."""
+    pytest.importorskip('semq')
+    import latentbridge.e08
+    monkeypatch.setattr(latentbridge.e08, 'matched_uniform_bits', lambda *a, **k: None)
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+    from audit_impact import perturbations
+    c = rows_unit(np.random.default_rng(4).normal(size=(20, 4))).astype(np.float32)
+    perts, meta = perturbations(c, [f'd{i}' for i in range(20)], bins_list=(2,))
+    assert meta['semq_bins2']['matched_uniform'] is None
+    assert None not in perts and 'semq_bins2' in perts

@@ -34,7 +34,8 @@ def perturbations(corpus, ids, bins_list, seed=0):
     for b in bins_list:
         out[f'semq_bins{b}'] = variants[f'semq_bins{b}']
         u = meta[f'semq_bins{b}']['matched_uniform']
-        out[u] = variants[u]
+        if u is not None:  # None: no uniform width fits SEMQ's byte budget
+            out[u] = variants[u]
     rng = np.random.default_rng(seed)
     for s in NOISE:
         out[f'noise_{s:g}'] = rows_unit(corpus + rng.normal(scale=s, size=corpus.shape)).astype(np.float32)
