@@ -357,3 +357,41 @@ Lectura:
 - El control con filas mezcladas cae a cero: la métrica depende de que cada vector corresponda a su documento.
 - El tensor original no cambia (SHA-256 antes y después en el JSON; test dedicado).
 - Límites: un solo receptor (me5, 384 dim), una sola familia de codec SEMQ (`quant`), una sola uniforme (escala por vector, sin rotación aleatoria ni cuantización de producto); el mapa se ajusta en FP32 aunque el corpus esté comprimido; ~300 consultas por dataset.
+
+## Fase 2, punto 2: auditoría contra impacto (pregunta 1)
+
+`scripts/audit_impact.py` → `audit_impact.json` (requiere SEMQ). Corpus de multilingual-e5-small en SciFact (5.183 documentos) y NFCorpus (3.633), consultas de test directas. Para cada perturbación del corpus se cruza, **por documento**:
+- **Detectado por SEMQ:** `Codec.quant(bins=8)` y `Floor.measure(per_row=True)` con 5 reconstrucciones nulas simuladas (ruido 1e-5), como en E06; marcado = filas de `Verdict.rows` (hamming por encima de `floor.max_hamming`).
+- **Detectado por la auditoría de referencia:** códigos uniformes de 4 bits en [−1, 1] (`audit.codes`; **no es SEMQ**).
+- **Afecta el ranking:** si se reemplaza **solo ese documento** por su versión perturbada, cambia el conjunto top-10 de al menos una consulta. Es un efecto aislado, atribuible a un documento; el efecto conjunto de toda la perturbación se mide aparte con nDCG@10 por consulta (bootstrap pareado, Holm).
+
+Conteos de documentos (definición por conjunto top-10). D = detectado, A = afecta.
+
+| Dataset | Perturbación | Afectan | SEMQ: D y A / D y no A / no D y A | Referencia: D y A / D y no A / no D y A | Δ nDCG@10 conjunto [IC 95%] |
+|---|---|---:|---|---|---|
+| SciFact | identidad (control) | 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 |
+| SciFact | SEMQ bins=4 | 1240 | 1240 / 3943 / 0 | 167 / 564 / **1073** | **−0.030** [−0.048, −0.013] |
+| SciFact | uniforme 3 bits | 1487 | 1487 / 3696 / 0 | 209 / 506 / **1278** | **−0.032** [−0.052, −0.013] |
+| SciFact | SEMQ bins=8 | 664 | 0 / 0 / **664** | 85 / 646 / 579 | −0.010 [−0.021, +0.000] |
+| SciFact | uniforme 4 bits | 811 | 810 / 4369 / 1 | 93 / 466 / 718 | −0.009 [−0.021, +0.003] |
+| SciFact | ruido 1e-3 | 189 | 189 / 4994 / 0 | 144 / 3696 / 45 | −0.002 [−0.007, +0.001] |
+| SciFact | ruido 1e-2 | 1600 | 1600 / 3583 / 0 | 1600 / 3583 / 0 | −0.015 [−0.034, +0.003] |
+| SciFact | ruido 3e-2 | 1887 | 1887 / 3296 / 0 | 1887 / 3296 / 0 | **−0.284** [−0.327, −0.241] |
+| NFCorpus | identidad (control) | 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 |
+| NFCorpus | SEMQ bins=4 | 1252 | 1252 / 2381 / 0 | 185 / 427 / **1067** | −0.008 [−0.015, −0.002] |
+| NFCorpus | uniforme 3 bits | 1494 | 1494 / 2139 / 0 | 236 / 365 / **1258** | **−0.012** [−0.019, −0.004] |
+| NFCorpus | SEMQ bins=8 | 717 | 0 / 0 / **717** | 129 / 483 / 588 | 0.000 [−0.004, +0.005] |
+| NFCorpus | uniforme 4 bits | 859 | 859 / 2774 / 0 | 111 / 349 / 748 | −0.001 [−0.006, +0.003] |
+| NFCorpus | ruido 1e-3 | 171 | 171 / 3462 / 0 | 134 / 2585 / 37 | +0.001 [−0.002, +0.003] |
+| NFCorpus | ruido 1e-2 | 1602 | 1602 / 2031 / 0 | 1602 / 2031 / 0 | **−0.022** [−0.032, −0.013] |
+| NFCorpus | ruido 3e-2 | 1803 | 1803 / 1830 / 0 | 1803 / 1830 / 0 | **−0.129** [−0.149, −0.109] |
+
+En negrita, Δ con Holm < 0.05 (16 perturbaciones por métrica). La definición por orden del top-10 (más estricta: cuenta también reordenamientos dentro del top-10) y el Δ de Recall@10 están en el JSON; con la definición por orden, el punto ciego de SEMQ bins=8 sube a 1.364 / 1.384 documentos.
+
+Lectura:
+- **SEMQ con Floor es muy sensible: marca casi todo.** Con ruido de 1e-3 o más, o con compresión por otro codec, marca todos o casi todos los documentos (5.179 a 5.183 de 5.183; 3.633 de 3.633), y entre el 50% y el 96% de lo marcado no cambia ningún top-10. Detecta cambios en el vector, no cambios en la búsqueda.
+- **Punto ciego de SEMQ (resultado negativo):** si el corpus fue comprimido con el **mismo codec** que se usa para auditar (bins=8), SEMQ no marca **ningún** documento (dentro del Floor), aunque 664 (SciFact) y 717 (NFCorpus) cambian un top-10 por sí solos. Recodificar la salida de `decode` da los mismos códigos: la auditoría no puede ver la pérdida que su propio codec introduce. Con otro codec (bins=4) sí la ve.
+- **La auditoría de referencia (4 bits, rango fijo) es demasiado gruesa:** con compresión deja sin detectar entre el 82% y el 89% de los documentos que afectan el ranking. Con ruido de 1e-2 o más marca todo, igual que SEMQ.
+- **"Afecta un top-10" no equivale a "empeora la métrica".** A 4 bits, 811–859 documentos cambian algún top-10 por sí solos, pero el nDCG@10 conjunto no baja de forma significativa: casi siempre son intercambios entre documentos no relevantes. Con ruido de 1e-2, más de 1.600 documentos cambian algún top-10 en cada dataset, y el nDCG baja con significancia solo en NFCorpus.
+- **Respuesta a la pregunta 1:** la auditoría simbólica sirve para localizar por documento que algo cambió (la identidad da 0 marcados y 0 afectados, como debe ser), pero no dice qué cambios importan para la recuperación: marca de más con perturbaciones chicas y no ve la pérdida de su propio codec. La auditoría de referencia marca de menos. Para saber el impacto hay que medir sobre la tarea.
+- Límites: el impacto es aislado por documento (el efecto conjunto puede diferir); solo consultas directas del receptor; un codec SEMQ (`quant`, bins=8) para auditar; Floor calibrado con nulos **simulados** (ruido 1e-5, no re-embeddings reales en otro hardware); un modelo y dos datasets.

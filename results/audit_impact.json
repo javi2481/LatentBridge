@@ -1,0 +1,1606 @@
+{
+  "task": "Audit vs impact: flagged documents vs documents that change the top-k (BEIR test split)",
+  "receiver": {
+    "key": "me5",
+    "name": "intfloat/multilingual-e5-small",
+    "query_prefix": "query: ",
+    "doc_prefix": "passage: "
+  },
+  "queries": "direct (receiver) test queries",
+  "k": 10,
+  "impact_definition": "isolated: replacing only this document changes the top-k set (or order) of at least one test query; ties broken by corpus index",
+  "semq_audit": "Codec.quant(dim, bins=8); Floor.measure(per_row=True) on 5 simulated null rebuilds (Gaussian 1e-5); flagged = Verdict.rows (hamming above floor.max_hamming)",
+  "reference_audit": "uniform 4-bit codes on [-1, 1] (latentbridge.audit.codes); NOT SEMQ",
+  "noise_note": "Gaussian noise per coordinate, then rows renormalized; seed 0",
+  "n_boot": 10000,
+  "p_value_note": "0.0 means p < 0.0001",
+  "multiplicity": "Holm within each metric across datasets and perturbations",
+  "embedding_files": {
+    "intfloat__multilingual-e5-small__external_nfcorpus__prefix_707ad539.npy": {
+      "sha256": "21ccde06775578323b6497bc9a90508799cb8822266474e32ea9e6a1f532898b",
+      "rows": 3633,
+      "dim": 384,
+      "texts_sha256": "862e73a2d5d7516926646481997bac85c5aba15b5c12c13cdd3f97486f6f52eb"
+    },
+    "intfloat__multilingual-e5-small__external_scifact__prefix_707ad539.npy": {
+      "sha256": "31a518d4d5d0396b584b72e6ec4ea44c023f85fac7655388790b9b030af0ba23",
+      "rows": 5183,
+      "dim": 384,
+      "texts_sha256": "b9607a5a99ce9b598e8c021b4ee1b9e557ff2cdc7280c9e27ed640610e0557e4"
+    },
+    "intfloat__multilingual-e5-small__nfcorpus_corpus__prefix_707ad539.npy": {
+      "sha256": "21ccde06775578323b6497bc9a90508799cb8822266474e32ea9e6a1f532898b",
+      "rows": 3633,
+      "dim": 384,
+      "texts_sha256": "862e73a2d5d7516926646481997bac85c5aba15b5c12c13cdd3f97486f6f52eb"
+    },
+    "intfloat__multilingual-e5-small__nfcorpus_test_queries__prefix_08a8bf6b.npy": {
+      "sha256": "5bd58de24d3747182cec4885253e3e54831e1599b7b367eaf1fa92e54debd95e",
+      "rows": 323,
+      "dim": 384,
+      "texts_sha256": "8e86bcb65d955648aa41626f25b8816a228bffc5fd66ac58e5fba600a6e55b7a"
+    },
+    "intfloat__multilingual-e5-small__scifact_corpus__prefix_707ad539.npy": {
+      "sha256": "31a518d4d5d0396b584b72e6ec4ea44c023f85fac7655388790b9b030af0ba23",
+      "rows": 5183,
+      "dim": 384,
+      "texts_sha256": "b9607a5a99ce9b598e8c021b4ee1b9e557ff2cdc7280c9e27ed640610e0557e4"
+    },
+    "intfloat__multilingual-e5-small__scifact_test_queries__prefix_08a8bf6b.npy": {
+      "sha256": "001e647f87e41fbe85186b5270da1b3b1a8dce2ccff02ddf0354c29886dfe07f",
+      "rows": 300,
+      "dim": 384,
+      "texts_sha256": "2d2dea901e82249c517cb059beb2fbc2d3f229f17c28917255605874fed4e3c3"
+    }
+  },
+  "datasets": {
+    "scifact": {
+      "queries": 300,
+      "corpus_docs": 5183,
+      "corpus_sha256_before": "150748c23407e50b08b294270c91b00ffc2126ca1611c028f0b999a0b72d85b6",
+      "corpus_sha256_after": "150748c23407e50b08b294270c91b00ffc2126ca1611c028f0b999a0b72d85b6",
+      "compression_meta": {
+        "fp32": {
+          "bytes_total": 8011042,
+          "bytes_per_vector": 1545.6380474628593,
+          "ratio_vs_fp32": 1.0,
+          "mean_cosine": 1.0
+        },
+        "semq_bins4": {
+          "bytes_total": 827496,
+          "bytes_per_vector": 159.65579780050163,
+          "ratio_vs_fp32": 0.10329442786593804,
+          "mean_cosine": 0.9880483641266009,
+          "bins": 4,
+          "matched_uniform": "uniform_3bit"
+        },
+        "uniform_3bit": {
+          "bytes_total": 817039,
+          "bytes_per_vector": 157.63824040131198,
+          "ratio_vs_fp32": 0.10198910453846079,
+          "mean_cosine": 0.9849135554198788,
+          "bits": 3
+        },
+        "semq_bins8": {
+          "bytes_total": 1076280,
+          "bytes_per_vector": 207.65579780050163,
+          "ratio_vs_fp32": 0.1343495640142693,
+          "mean_cosine": 0.9964847293924606,
+          "bins": 8,
+          "matched_uniform": "uniform_4bit"
+        },
+        "uniform_4bit": {
+          "bytes_total": 1065823,
+          "bytes_per_vector": 205.63824040131198,
+          "ratio_vs_fp32": 0.13304424068679205,
+          "mean_cosine": 0.9961718954411948,
+          "bits": 4
+        },
+        "shuffled_fp32": {
+          "bytes_total": 8011042,
+          "bytes_per_vector": 1545.6380474628593,
+          "ratio_vs_fp32": 1.0,
+          "mean_cosine": 0.8198885032067417,
+          "control": "rows permuted: vectors no longer match their document ids"
+        }
+      },
+      "perturbations": {
+        "identity": {
+          "affects_top_k_set": 0,
+          "affects_top_k_order": 0,
+          "semq_within_floor": true,
+          "semq_floor": {
+            "changed_rows": 1107,
+            "hamming_p99": 2,
+            "max_hamming": 4,
+            "null_rebuilds": 5,
+            "null_scale": 1e-05
+          },
+          "confusion": {
+            "semq_floor|set": {
+              "detected_and_affects": 0,
+              "detected_not_affects": 0,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 5183,
+              "documents": 5183
+            },
+            "semq_floor|order": {
+              "detected_and_affects": 0,
+              "detected_not_affects": 0,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 5183,
+              "documents": 5183
+            },
+            "semq_any_code_change|set": {
+              "detected_and_affects": 0,
+              "detected_not_affects": 0,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 5183,
+              "documents": 5183
+            },
+            "semq_any_code_change|order": {
+              "detected_and_affects": 0,
+              "detected_not_affects": 0,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 5183,
+              "documents": 5183
+            },
+            "reference_uniform_4bit|set": {
+              "detected_and_affects": 0,
+              "detected_not_affects": 0,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 5183,
+              "documents": 5183
+            },
+            "reference_uniform_4bit|order": {
+              "detected_and_affects": 0,
+              "detected_not_affects": 0,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 5183,
+              "documents": 5183
+            }
+          }
+        },
+        "semq_bins4": {
+          "affects_top_k_set": 1240,
+          "affects_top_k_order": 1690,
+          "semq_within_floor": false,
+          "semq_floor": {
+            "changed_rows": 1107,
+            "hamming_p99": 2,
+            "max_hamming": 4,
+            "null_rebuilds": 5,
+            "null_scale": 1e-05
+          },
+          "confusion": {
+            "semq_floor|set": {
+              "detected_and_affects": 1240,
+              "detected_not_affects": 3943,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 5183
+            },
+            "semq_floor|order": {
+              "detected_and_affects": 1690,
+              "detected_not_affects": 3493,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 5183
+            },
+            "semq_any_code_change|set": {
+              "detected_and_affects": 1240,
+              "detected_not_affects": 3943,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 5183
+            },
+            "semq_any_code_change|order": {
+              "detected_and_affects": 1690,
+              "detected_not_affects": 3493,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 5183
+            },
+            "reference_uniform_4bit|set": {
+              "detected_and_affects": 167,
+              "detected_not_affects": 564,
+              "not_detected_affects": 1073,
+              "not_detected_not_affects": 3379,
+              "documents": 5183
+            },
+            "reference_uniform_4bit|order": {
+              "detected_and_affects": 222,
+              "detected_not_affects": 509,
+              "not_detected_affects": 1468,
+              "not_detected_not_affects": 2984,
+              "documents": 5183
+            }
+          }
+        },
+        "uniform_3bit": {
+          "affects_top_k_set": 1487,
+          "affects_top_k_order": 1769,
+          "semq_within_floor": false,
+          "semq_floor": {
+            "changed_rows": 1107,
+            "hamming_p99": 2,
+            "max_hamming": 4,
+            "null_rebuilds": 5,
+            "null_scale": 1e-05
+          },
+          "confusion": {
+            "semq_floor|set": {
+              "detected_and_affects": 1487,
+              "detected_not_affects": 3696,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 5183
+            },
+            "semq_floor|order": {
+              "detected_and_affects": 1769,
+              "detected_not_affects": 3414,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 5183
+            },
+            "semq_any_code_change|set": {
+              "detected_and_affects": 1487,
+              "detected_not_affects": 3696,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 5183
+            },
+            "semq_any_code_change|order": {
+              "detected_and_affects": 1769,
+              "detected_not_affects": 3414,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 5183
+            },
+            "reference_uniform_4bit|set": {
+              "detected_and_affects": 209,
+              "detected_not_affects": 506,
+              "not_detected_affects": 1278,
+              "not_detected_not_affects": 3190,
+              "documents": 5183
+            },
+            "reference_uniform_4bit|order": {
+              "detected_and_affects": 234,
+              "detected_not_affects": 481,
+              "not_detected_affects": 1535,
+              "not_detected_not_affects": 2933,
+              "documents": 5183
+            }
+          }
+        },
+        "semq_bins8": {
+          "affects_top_k_set": 664,
+          "affects_top_k_order": 1364,
+          "semq_within_floor": true,
+          "semq_floor": {
+            "changed_rows": 1107,
+            "hamming_p99": 2,
+            "max_hamming": 4,
+            "null_rebuilds": 5,
+            "null_scale": 1e-05
+          },
+          "confusion": {
+            "semq_floor|set": {
+              "detected_and_affects": 0,
+              "detected_not_affects": 0,
+              "not_detected_affects": 664,
+              "not_detected_not_affects": 4519,
+              "documents": 5183
+            },
+            "semq_floor|order": {
+              "detected_and_affects": 0,
+              "detected_not_affects": 0,
+              "not_detected_affects": 1364,
+              "not_detected_not_affects": 3819,
+              "documents": 5183
+            },
+            "semq_any_code_change|set": {
+              "detected_and_affects": 0,
+              "detected_not_affects": 0,
+              "not_detected_affects": 664,
+              "not_detected_not_affects": 4519,
+              "documents": 5183
+            },
+            "semq_any_code_change|order": {
+              "detected_and_affects": 0,
+              "detected_not_affects": 0,
+              "not_detected_affects": 1364,
+              "not_detected_not_affects": 3819,
+              "documents": 5183
+            },
+            "reference_uniform_4bit|set": {
+              "detected_and_affects": 85,
+              "detected_not_affects": 646,
+              "not_detected_affects": 579,
+              "not_detected_not_affects": 3873,
+              "documents": 5183
+            },
+            "reference_uniform_4bit|order": {
+              "detected_and_affects": 198,
+              "detected_not_affects": 533,
+              "not_detected_affects": 1166,
+              "not_detected_not_affects": 3286,
+              "documents": 5183
+            }
+          }
+        },
+        "uniform_4bit": {
+          "affects_top_k_set": 811,
+          "affects_top_k_order": 1468,
+          "semq_within_floor": false,
+          "semq_floor": {
+            "changed_rows": 1107,
+            "hamming_p99": 2,
+            "max_hamming": 4,
+            "null_rebuilds": 5,
+            "null_scale": 1e-05
+          },
+          "confusion": {
+            "semq_floor|set": {
+              "detected_and_affects": 810,
+              "detected_not_affects": 4369,
+              "not_detected_affects": 1,
+              "not_detected_not_affects": 3,
+              "documents": 5183
+            },
+            "semq_floor|order": {
+              "detected_and_affects": 1467,
+              "detected_not_affects": 3712,
+              "not_detected_affects": 1,
+              "not_detected_not_affects": 3,
+              "documents": 5183
+            },
+            "semq_any_code_change|set": {
+              "detected_and_affects": 811,
+              "detected_not_affects": 4372,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 5183
+            },
+            "semq_any_code_change|order": {
+              "detected_and_affects": 1468,
+              "detected_not_affects": 3715,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 5183
+            },
+            "reference_uniform_4bit|set": {
+              "detected_and_affects": 93,
+              "detected_not_affects": 466,
+              "not_detected_affects": 718,
+              "not_detected_not_affects": 3906,
+              "documents": 5183
+            },
+            "reference_uniform_4bit|order": {
+              "detected_and_affects": 156,
+              "detected_not_affects": 403,
+              "not_detected_affects": 1312,
+              "not_detected_not_affects": 3312,
+              "documents": 5183
+            }
+          }
+        },
+        "noise_0.001": {
+          "affects_top_k_set": 189,
+          "affects_top_k_order": 653,
+          "semq_within_floor": false,
+          "semq_floor": {
+            "changed_rows": 1107,
+            "hamming_p99": 2,
+            "max_hamming": 4,
+            "null_rebuilds": 5,
+            "null_scale": 1e-05
+          },
+          "confusion": {
+            "semq_floor|set": {
+              "detected_and_affects": 189,
+              "detected_not_affects": 4994,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 5183
+            },
+            "semq_floor|order": {
+              "detected_and_affects": 653,
+              "detected_not_affects": 4530,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 5183
+            },
+            "semq_any_code_change|set": {
+              "detected_and_affects": 189,
+              "detected_not_affects": 4994,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 5183
+            },
+            "semq_any_code_change|order": {
+              "detected_and_affects": 653,
+              "detected_not_affects": 4530,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 5183
+            },
+            "reference_uniform_4bit|set": {
+              "detected_and_affects": 144,
+              "detected_not_affects": 3696,
+              "not_detected_affects": 45,
+              "not_detected_not_affects": 1298,
+              "documents": 5183
+            },
+            "reference_uniform_4bit|order": {
+              "detected_and_affects": 498,
+              "detected_not_affects": 3342,
+              "not_detected_affects": 155,
+              "not_detected_not_affects": 1188,
+              "documents": 5183
+            }
+          }
+        },
+        "noise_0.01": {
+          "affects_top_k_set": 1600,
+          "affects_top_k_order": 1808,
+          "semq_within_floor": false,
+          "semq_floor": {
+            "changed_rows": 1107,
+            "hamming_p99": 2,
+            "max_hamming": 4,
+            "null_rebuilds": 5,
+            "null_scale": 1e-05
+          },
+          "confusion": {
+            "semq_floor|set": {
+              "detected_and_affects": 1600,
+              "detected_not_affects": 3583,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 5183
+            },
+            "semq_floor|order": {
+              "detected_and_affects": 1808,
+              "detected_not_affects": 3375,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 5183
+            },
+            "semq_any_code_change|set": {
+              "detected_and_affects": 1600,
+              "detected_not_affects": 3583,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 5183
+            },
+            "semq_any_code_change|order": {
+              "detected_and_affects": 1808,
+              "detected_not_affects": 3375,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 5183
+            },
+            "reference_uniform_4bit|set": {
+              "detected_and_affects": 1600,
+              "detected_not_affects": 3583,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 5183
+            },
+            "reference_uniform_4bit|order": {
+              "detected_and_affects": 1808,
+              "detected_not_affects": 3375,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 5183
+            }
+          }
+        },
+        "noise_0.03": {
+          "affects_top_k_set": 1887,
+          "affects_top_k_order": 1887,
+          "semq_within_floor": false,
+          "semq_floor": {
+            "changed_rows": 1107,
+            "hamming_p99": 2,
+            "max_hamming": 4,
+            "null_rebuilds": 5,
+            "null_scale": 1e-05
+          },
+          "confusion": {
+            "semq_floor|set": {
+              "detected_and_affects": 1887,
+              "detected_not_affects": 3296,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 5183
+            },
+            "semq_floor|order": {
+              "detected_and_affects": 1887,
+              "detected_not_affects": 3296,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 5183
+            },
+            "semq_any_code_change|set": {
+              "detected_and_affects": 1887,
+              "detected_not_affects": 3296,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 5183
+            },
+            "semq_any_code_change|order": {
+              "detected_and_affects": 1887,
+              "detected_not_affects": 3296,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 5183
+            },
+            "reference_uniform_4bit|set": {
+              "detected_and_affects": 1887,
+              "detected_not_affects": 3296,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 5183
+            },
+            "reference_uniform_4bit|order": {
+              "detected_and_affects": 1887,
+              "detected_not_affects": 3296,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 5183
+            }
+          }
+        }
+      }
+    },
+    "nfcorpus": {
+      "queries": 323,
+      "corpus_docs": 3633,
+      "corpus_sha256_before": "327f4eb69798ffa30736208fb67e3a0c308338b4a7590b1c3f3f5327633ad08a",
+      "corpus_sha256_after": "327f4eb69798ffa30736208fb67e3a0c308338b4a7590b1c3f3f5327633ad08a",
+      "compression_meta": {
+        "fp32": {
+          "bytes_total": 5616406,
+          "bytes_per_vector": 1545.941646022571,
+          "ratio_vs_fp32": 1.0,
+          "mean_cosine": 1.0
+        },
+        "semq_bins4": {
+          "bytes_total": 581160,
+          "bytes_per_vector": 159.96696944673823,
+          "ratio_vs_fp32": 0.10347542538769455,
+          "mean_cosine": 0.98789000327717,
+          "bins": 4,
+          "matched_uniform": "uniform_3bit"
+        },
+        "uniform_3bit": {
+          "bytes_total": 573803,
+          "bytes_per_vector": 157.9419212771814,
+          "ratio_vs_fp32": 0.10216551296327224,
+          "mean_cosine": 0.9846604148368853,
+          "bits": 3
+        },
+        "semq_bins8": {
+          "bytes_total": 755544,
+          "bytes_per_vector": 207.96696944673823,
+          "ratio_vs_fp32": 0.13452446279702715,
+          "mean_cosine": 0.9963803506294076,
+          "bins": 8,
+          "matched_uniform": "uniform_4bit"
+        },
+        "uniform_4bit": {
+          "bytes_total": 748187,
+          "bytes_per_vector": 205.9419212771814,
+          "ratio_vs_fp32": 0.13321455037260482,
+          "mean_cosine": 0.9961020892440818,
+          "bits": 4
+        },
+        "shuffled_fp32": {
+          "bytes_total": 5616406,
+          "bytes_per_vector": 1545.941646022571,
+          "ratio_vs_fp32": 1.0,
+          "mean_cosine": 0.8242478664524537,
+          "control": "rows permuted: vectors no longer match their document ids"
+        }
+      },
+      "perturbations": {
+        "identity": {
+          "affects_top_k_set": 0,
+          "affects_top_k_order": 0,
+          "semq_within_floor": true,
+          "semq_floor": {
+            "changed_rows": 788,
+            "hamming_p99": 3,
+            "max_hamming": 4,
+            "null_rebuilds": 5,
+            "null_scale": 1e-05
+          },
+          "confusion": {
+            "semq_floor|set": {
+              "detected_and_affects": 0,
+              "detected_not_affects": 0,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 3633,
+              "documents": 3633
+            },
+            "semq_floor|order": {
+              "detected_and_affects": 0,
+              "detected_not_affects": 0,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 3633,
+              "documents": 3633
+            },
+            "semq_any_code_change|set": {
+              "detected_and_affects": 0,
+              "detected_not_affects": 0,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 3633,
+              "documents": 3633
+            },
+            "semq_any_code_change|order": {
+              "detected_and_affects": 0,
+              "detected_not_affects": 0,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 3633,
+              "documents": 3633
+            },
+            "reference_uniform_4bit|set": {
+              "detected_and_affects": 0,
+              "detected_not_affects": 0,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 3633,
+              "documents": 3633
+            },
+            "reference_uniform_4bit|order": {
+              "detected_and_affects": 0,
+              "detected_not_affects": 0,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 3633,
+              "documents": 3633
+            }
+          }
+        },
+        "semq_bins4": {
+          "affects_top_k_set": 1252,
+          "affects_top_k_order": 1693,
+          "semq_within_floor": false,
+          "semq_floor": {
+            "changed_rows": 788,
+            "hamming_p99": 3,
+            "max_hamming": 4,
+            "null_rebuilds": 5,
+            "null_scale": 1e-05
+          },
+          "confusion": {
+            "semq_floor|set": {
+              "detected_and_affects": 1252,
+              "detected_not_affects": 2381,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 3633
+            },
+            "semq_floor|order": {
+              "detected_and_affects": 1693,
+              "detected_not_affects": 1940,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 3633
+            },
+            "semq_any_code_change|set": {
+              "detected_and_affects": 1252,
+              "detected_not_affects": 2381,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 3633
+            },
+            "semq_any_code_change|order": {
+              "detected_and_affects": 1693,
+              "detected_not_affects": 1940,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 3633
+            },
+            "reference_uniform_4bit|set": {
+              "detected_and_affects": 185,
+              "detected_not_affects": 427,
+              "not_detected_affects": 1067,
+              "not_detected_not_affects": 1954,
+              "documents": 3633
+            },
+            "reference_uniform_4bit|order": {
+              "detected_and_affects": 254,
+              "detected_not_affects": 358,
+              "not_detected_affects": 1439,
+              "not_detected_not_affects": 1582,
+              "documents": 3633
+            }
+          }
+        },
+        "uniform_3bit": {
+          "affects_top_k_set": 1494,
+          "affects_top_k_order": 1757,
+          "semq_within_floor": false,
+          "semq_floor": {
+            "changed_rows": 788,
+            "hamming_p99": 3,
+            "max_hamming": 4,
+            "null_rebuilds": 5,
+            "null_scale": 1e-05
+          },
+          "confusion": {
+            "semq_floor|set": {
+              "detected_and_affects": 1494,
+              "detected_not_affects": 2139,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 3633
+            },
+            "semq_floor|order": {
+              "detected_and_affects": 1757,
+              "detected_not_affects": 1876,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 3633
+            },
+            "semq_any_code_change|set": {
+              "detected_and_affects": 1494,
+              "detected_not_affects": 2139,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 3633
+            },
+            "semq_any_code_change|order": {
+              "detected_and_affects": 1757,
+              "detected_not_affects": 1876,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 3633
+            },
+            "reference_uniform_4bit|set": {
+              "detected_and_affects": 236,
+              "detected_not_affects": 365,
+              "not_detected_affects": 1258,
+              "not_detected_not_affects": 1774,
+              "documents": 3633
+            },
+            "reference_uniform_4bit|order": {
+              "detected_and_affects": 263,
+              "detected_not_affects": 338,
+              "not_detected_affects": 1494,
+              "not_detected_not_affects": 1538,
+              "documents": 3633
+            }
+          }
+        },
+        "semq_bins8": {
+          "affects_top_k_set": 717,
+          "affects_top_k_order": 1384,
+          "semq_within_floor": true,
+          "semq_floor": {
+            "changed_rows": 788,
+            "hamming_p99": 3,
+            "max_hamming": 4,
+            "null_rebuilds": 5,
+            "null_scale": 1e-05
+          },
+          "confusion": {
+            "semq_floor|set": {
+              "detected_and_affects": 0,
+              "detected_not_affects": 0,
+              "not_detected_affects": 717,
+              "not_detected_not_affects": 2916,
+              "documents": 3633
+            },
+            "semq_floor|order": {
+              "detected_and_affects": 0,
+              "detected_not_affects": 0,
+              "not_detected_affects": 1384,
+              "not_detected_not_affects": 2249,
+              "documents": 3633
+            },
+            "semq_any_code_change|set": {
+              "detected_and_affects": 0,
+              "detected_not_affects": 0,
+              "not_detected_affects": 717,
+              "not_detected_not_affects": 2916,
+              "documents": 3633
+            },
+            "semq_any_code_change|order": {
+              "detected_and_affects": 0,
+              "detected_not_affects": 0,
+              "not_detected_affects": 1384,
+              "not_detected_not_affects": 2249,
+              "documents": 3633
+            },
+            "reference_uniform_4bit|set": {
+              "detected_and_affects": 129,
+              "detected_not_affects": 483,
+              "not_detected_affects": 588,
+              "not_detected_not_affects": 2433,
+              "documents": 3633
+            },
+            "reference_uniform_4bit|order": {
+              "detected_and_affects": 218,
+              "detected_not_affects": 394,
+              "not_detected_affects": 1166,
+              "not_detected_not_affects": 1855,
+              "documents": 3633
+            }
+          }
+        },
+        "uniform_4bit": {
+          "affects_top_k_set": 859,
+          "affects_top_k_order": 1488,
+          "semq_within_floor": false,
+          "semq_floor": {
+            "changed_rows": 788,
+            "hamming_p99": 3,
+            "max_hamming": 4,
+            "null_rebuilds": 5,
+            "null_scale": 1e-05
+          },
+          "confusion": {
+            "semq_floor|set": {
+              "detected_and_affects": 859,
+              "detected_not_affects": 2774,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 3633
+            },
+            "semq_floor|order": {
+              "detected_and_affects": 1488,
+              "detected_not_affects": 2145,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 3633
+            },
+            "semq_any_code_change|set": {
+              "detected_and_affects": 859,
+              "detected_not_affects": 2774,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 3633
+            },
+            "semq_any_code_change|order": {
+              "detected_and_affects": 1488,
+              "detected_not_affects": 2145,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 3633
+            },
+            "reference_uniform_4bit|set": {
+              "detected_and_affects": 111,
+              "detected_not_affects": 349,
+              "not_detected_affects": 748,
+              "not_detected_not_affects": 2425,
+              "documents": 3633
+            },
+            "reference_uniform_4bit|order": {
+              "detected_and_affects": 176,
+              "detected_not_affects": 284,
+              "not_detected_affects": 1312,
+              "not_detected_not_affects": 1861,
+              "documents": 3633
+            }
+          }
+        },
+        "noise_0.001": {
+          "affects_top_k_set": 171,
+          "affects_top_k_order": 690,
+          "semq_within_floor": false,
+          "semq_floor": {
+            "changed_rows": 788,
+            "hamming_p99": 3,
+            "max_hamming": 4,
+            "null_rebuilds": 5,
+            "null_scale": 1e-05
+          },
+          "confusion": {
+            "semq_floor|set": {
+              "detected_and_affects": 171,
+              "detected_not_affects": 3462,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 3633
+            },
+            "semq_floor|order": {
+              "detected_and_affects": 690,
+              "detected_not_affects": 2943,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 3633
+            },
+            "semq_any_code_change|set": {
+              "detected_and_affects": 171,
+              "detected_not_affects": 3462,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 3633
+            },
+            "semq_any_code_change|order": {
+              "detected_and_affects": 690,
+              "detected_not_affects": 2943,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 3633
+            },
+            "reference_uniform_4bit|set": {
+              "detected_and_affects": 134,
+              "detected_not_affects": 2585,
+              "not_detected_affects": 37,
+              "not_detected_not_affects": 877,
+              "documents": 3633
+            },
+            "reference_uniform_4bit|order": {
+              "detected_and_affects": 534,
+              "detected_not_affects": 2185,
+              "not_detected_affects": 156,
+              "not_detected_not_affects": 758,
+              "documents": 3633
+            }
+          }
+        },
+        "noise_0.01": {
+          "affects_top_k_set": 1602,
+          "affects_top_k_order": 1768,
+          "semq_within_floor": false,
+          "semq_floor": {
+            "changed_rows": 788,
+            "hamming_p99": 3,
+            "max_hamming": 4,
+            "null_rebuilds": 5,
+            "null_scale": 1e-05
+          },
+          "confusion": {
+            "semq_floor|set": {
+              "detected_and_affects": 1602,
+              "detected_not_affects": 2031,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 3633
+            },
+            "semq_floor|order": {
+              "detected_and_affects": 1768,
+              "detected_not_affects": 1865,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 3633
+            },
+            "semq_any_code_change|set": {
+              "detected_and_affects": 1602,
+              "detected_not_affects": 2031,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 3633
+            },
+            "semq_any_code_change|order": {
+              "detected_and_affects": 1768,
+              "detected_not_affects": 1865,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 3633
+            },
+            "reference_uniform_4bit|set": {
+              "detected_and_affects": 1602,
+              "detected_not_affects": 2031,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 3633
+            },
+            "reference_uniform_4bit|order": {
+              "detected_and_affects": 1768,
+              "detected_not_affects": 1865,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 3633
+            }
+          }
+        },
+        "noise_0.03": {
+          "affects_top_k_set": 1803,
+          "affects_top_k_order": 1803,
+          "semq_within_floor": false,
+          "semq_floor": {
+            "changed_rows": 788,
+            "hamming_p99": 3,
+            "max_hamming": 4,
+            "null_rebuilds": 5,
+            "null_scale": 1e-05
+          },
+          "confusion": {
+            "semq_floor|set": {
+              "detected_and_affects": 1803,
+              "detected_not_affects": 1830,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 3633
+            },
+            "semq_floor|order": {
+              "detected_and_affects": 1803,
+              "detected_not_affects": 1830,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 3633
+            },
+            "semq_any_code_change|set": {
+              "detected_and_affects": 1803,
+              "detected_not_affects": 1830,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 3633
+            },
+            "semq_any_code_change|order": {
+              "detected_and_affects": 1803,
+              "detected_not_affects": 1830,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 3633
+            },
+            "reference_uniform_4bit|set": {
+              "detected_and_affects": 1803,
+              "detected_not_affects": 1830,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 3633
+            },
+            "reference_uniform_4bit|order": {
+              "detected_and_affects": 1803,
+              "detected_not_affects": 1830,
+              "not_detected_affects": 0,
+              "not_detected_not_affects": 0,
+              "documents": 3633
+            }
+          }
+        }
+      }
+    }
+  },
+  "joint_effect_vs_fp32": [
+    {
+      "dataset": "scifact",
+      "mode": "direct",
+      "variant": "identity",
+      "reference": "fp32",
+      "metric": "ndcg_at_10",
+      "family": "vs_fp32/ndcg_at_10",
+      "mean_x": 0.6809384889358074,
+      "mean_y": 0.6809384889358074,
+      "mean_diff": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "p_two_sided": 1.0,
+      "n": 300,
+      "n_boot": 10000,
+      "p_holm": 1.0
+    },
+    {
+      "dataset": "scifact",
+      "mode": "direct",
+      "variant": "identity",
+      "reference": "fp32",
+      "metric": "recall_at_10",
+      "family": "vs_fp32/recall_at_10",
+      "mean_x": 0.7975555555555556,
+      "mean_y": 0.7975555555555556,
+      "mean_diff": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "p_two_sided": 1.0,
+      "n": 300,
+      "n_boot": 10000,
+      "p_holm": 1.0
+    },
+    {
+      "dataset": "scifact",
+      "mode": "direct",
+      "variant": "semq_bins4",
+      "reference": "fp32",
+      "metric": "ndcg_at_10",
+      "family": "vs_fp32/ndcg_at_10",
+      "mean_x": 0.6506904635481129,
+      "mean_y": 0.6809384889358074,
+      "mean_diff": -0.03024802538769452,
+      "ci_low": -0.04817062062685513,
+      "ci_high": -0.012695050982872874,
+      "p_two_sided": 0.0002,
+      "n": 300,
+      "n_boot": 10000,
+      "p_holm": 0.0026000000000000003
+    },
+    {
+      "dataset": "scifact",
+      "mode": "direct",
+      "variant": "semq_bins4",
+      "reference": "fp32",
+      "metric": "recall_at_10",
+      "family": "vs_fp32/recall_at_10",
+      "mean_x": 0.7571111111111111,
+      "mean_y": 0.7975555555555556,
+      "mean_diff": -0.04044444444444444,
+      "ci_low": -0.06666666666666667,
+      "ci_high": -0.015,
+      "p_two_sided": 0.0024,
+      "n": 300,
+      "n_boot": 10000,
+      "p_holm": 0.0312
+    },
+    {
+      "dataset": "scifact",
+      "mode": "direct",
+      "variant": "uniform_3bit",
+      "reference": "fp32",
+      "metric": "ndcg_at_10",
+      "family": "vs_fp32/ndcg_at_10",
+      "mean_x": 0.6491507943108246,
+      "mean_y": 0.6809384889358074,
+      "mean_diff": -0.031787694624982876,
+      "ci_low": -0.05155256723358815,
+      "ci_high": -0.013237615953964894,
+      "p_two_sided": 0.0008,
+      "n": 300,
+      "n_boot": 10000,
+      "p_holm": 0.009600000000000001
+    },
+    {
+      "dataset": "scifact",
+      "mode": "direct",
+      "variant": "uniform_3bit",
+      "reference": "fp32",
+      "metric": "recall_at_10",
+      "family": "vs_fp32/recall_at_10",
+      "mean_x": 0.7633888888888889,
+      "mean_y": 0.7975555555555556,
+      "mean_diff": -0.034166666666666665,
+      "ci_low": -0.06,
+      "ci_high": -0.01,
+      "p_two_sided": 0.0042,
+      "n": 300,
+      "n_boot": 10000,
+      "p_holm": 0.0504
+    },
+    {
+      "dataset": "scifact",
+      "mode": "direct",
+      "variant": "semq_bins8",
+      "reference": "fp32",
+      "metric": "ndcg_at_10",
+      "family": "vs_fp32/ndcg_at_10",
+      "mean_x": 0.670994572581735,
+      "mean_y": 0.6809384889358074,
+      "mean_diff": -0.009943916354072577,
+      "ci_low": -0.020496984046521814,
+      "ci_high": 0.00011866420412311772,
+      "p_two_sided": 0.0542,
+      "n": 300,
+      "n_boot": 10000,
+      "p_holm": 0.4878
+    },
+    {
+      "dataset": "scifact",
+      "mode": "direct",
+      "variant": "semq_bins8",
+      "reference": "fp32",
+      "metric": "recall_at_10",
+      "family": "vs_fp32/recall_at_10",
+      "mean_x": 0.785888888888889,
+      "mean_y": 0.7975555555555556,
+      "mean_diff": -0.011666666666666667,
+      "ci_low": -0.025,
+      "ci_high": -0.0016666666666666668,
+      "p_two_sided": 0.0384,
+      "n": 300,
+      "n_boot": 10000,
+      "p_holm": 0.34559999999999996
+    },
+    {
+      "dataset": "scifact",
+      "mode": "direct",
+      "variant": "uniform_4bit",
+      "reference": "fp32",
+      "metric": "ndcg_at_10",
+      "family": "vs_fp32/ndcg_at_10",
+      "mean_x": 0.6722991356662996,
+      "mean_y": 0.6809384889358074,
+      "mean_diff": -0.008639353269507901,
+      "ci_low": -0.020743464497163897,
+      "ci_high": 0.00286160400361353,
+      "p_two_sided": 0.142,
+      "n": 300,
+      "n_boot": 10000,
+      "p_holm": 0.9939999999999999
+    },
+    {
+      "dataset": "scifact",
+      "mode": "direct",
+      "variant": "uniform_4bit",
+      "reference": "fp32",
+      "metric": "recall_at_10",
+      "family": "vs_fp32/recall_at_10",
+      "mean_x": 0.7965555555555556,
+      "mean_y": 0.7975555555555556,
+      "mean_diff": -0.0010000000000000002,
+      "ci_low": -0.018666666666666665,
+      "ci_high": 0.016666666666666666,
+      "p_two_sided": 0.9538,
+      "n": 300,
+      "n_boot": 10000,
+      "p_holm": 1.0
+    },
+    {
+      "dataset": "scifact",
+      "mode": "direct",
+      "variant": "noise_0.001",
+      "reference": "fp32",
+      "metric": "ndcg_at_10",
+      "family": "vs_fp32/ndcg_at_10",
+      "mean_x": 0.6785421448714953,
+      "mean_y": 0.6809384889358074,
+      "mean_diff": -0.002396344064312134,
+      "ci_low": -0.00694927362702407,
+      "ci_high": 0.001355604396670245,
+      "p_two_sided": 0.2554,
+      "n": 300,
+      "n_boot": 10000,
+      "p_holm": 1.0
+    },
+    {
+      "dataset": "scifact",
+      "mode": "direct",
+      "variant": "noise_0.001",
+      "reference": "fp32",
+      "metric": "recall_at_10",
+      "family": "vs_fp32/recall_at_10",
+      "mean_x": 0.7950555555555556,
+      "mean_y": 0.7975555555555556,
+      "mean_diff": -0.0025,
+      "ci_low": -0.01,
+      "ci_high": 0.0025,
+      "p_two_sided": 0.7662,
+      "n": 300,
+      "n_boot": 10000,
+      "p_holm": 1.0
+    },
+    {
+      "dataset": "scifact",
+      "mode": "direct",
+      "variant": "noise_0.01",
+      "reference": "fp32",
+      "metric": "ndcg_at_10",
+      "family": "vs_fp32/ndcg_at_10",
+      "mean_x": 0.6655167476243226,
+      "mean_y": 0.6809384889358074,
+      "mean_diff": -0.015421741311484893,
+      "ci_low": -0.03414063879271356,
+      "ci_high": 0.0027718131926001074,
+      "p_two_sided": 0.101,
+      "n": 300,
+      "n_boot": 10000,
+      "p_holm": 0.808
+    },
+    {
+      "dataset": "scifact",
+      "mode": "direct",
+      "variant": "noise_0.01",
+      "reference": "fp32",
+      "metric": "recall_at_10",
+      "family": "vs_fp32/recall_at_10",
+      "mean_x": 0.7745555555555556,
+      "mean_y": 0.7975555555555556,
+      "mean_diff": -0.023,
+      "ci_low": -0.05133333333333333,
+      "ci_high": 0.003666666666666666,
+      "p_two_sided": 0.098,
+      "n": 300,
+      "n_boot": 10000,
+      "p_holm": 0.784
+    },
+    {
+      "dataset": "scifact",
+      "mode": "direct",
+      "variant": "noise_0.03",
+      "reference": "fp32",
+      "metric": "ndcg_at_10",
+      "family": "vs_fp32/ndcg_at_10",
+      "mean_x": 0.3969874715022822,
+      "mean_y": 0.6809384889358074,
+      "mean_diff": -0.2839510174335253,
+      "ci_low": -0.3272153663835915,
+      "ci_high": -0.24104922310992222,
+      "p_two_sided": 0.0,
+      "n": 300,
+      "n_boot": 10000,
+      "p_holm": 0.0
+    },
+    {
+      "dataset": "scifact",
+      "mode": "direct",
+      "variant": "noise_0.03",
+      "reference": "fp32",
+      "metric": "recall_at_10",
+      "family": "vs_fp32/recall_at_10",
+      "mean_x": 0.5221666666666667,
+      "mean_y": 0.7975555555555556,
+      "mean_diff": -0.2753888888888889,
+      "ci_low": -0.32834166666666664,
+      "ci_high": -0.22383055555555562,
+      "p_two_sided": 0.0,
+      "n": 300,
+      "n_boot": 10000,
+      "p_holm": 0.0
+    },
+    {
+      "dataset": "nfcorpus",
+      "mode": "direct",
+      "variant": "identity",
+      "reference": "fp32",
+      "metric": "ndcg_at_10",
+      "family": "vs_fp32/ndcg_at_10",
+      "mean_x": 0.31097851050439657,
+      "mean_y": 0.31097851050439657,
+      "mean_diff": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "p_two_sided": 1.0,
+      "n": 323,
+      "n_boot": 10000,
+      "p_holm": 1.0
+    },
+    {
+      "dataset": "nfcorpus",
+      "mode": "direct",
+      "variant": "identity",
+      "reference": "fp32",
+      "metric": "recall_at_10",
+      "family": "vs_fp32/recall_at_10",
+      "mean_x": 0.15162298197199428,
+      "mean_y": 0.15162298197199428,
+      "mean_diff": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "p_two_sided": 1.0,
+      "n": 323,
+      "n_boot": 10000,
+      "p_holm": 1.0
+    },
+    {
+      "dataset": "nfcorpus",
+      "mode": "direct",
+      "variant": "semq_bins4",
+      "reference": "fp32",
+      "metric": "ndcg_at_10",
+      "family": "vs_fp32/ndcg_at_10",
+      "mean_x": 0.3026140977674794,
+      "mean_y": 0.31097851050439657,
+      "mean_diff": -0.008364412736917185,
+      "ci_low": -0.014917412951016078,
+      "ci_high": -0.0019561897769478326,
+      "p_two_sided": 0.0114,
+      "n": 323,
+      "n_boot": 10000,
+      "p_holm": 0.114
+    },
+    {
+      "dataset": "nfcorpus",
+      "mode": "direct",
+      "variant": "semq_bins4",
+      "reference": "fp32",
+      "metric": "recall_at_10",
+      "family": "vs_fp32/recall_at_10",
+      "mean_x": 0.1447374445268479,
+      "mean_y": 0.15162298197199428,
+      "mean_diff": -0.00688553744514643,
+      "ci_low": -0.012607922750472346,
+      "ci_high": -0.001782361859705545,
+      "p_two_sided": 0.0068,
+      "n": 323,
+      "n_boot": 10000,
+      "p_holm": 0.06799999999999999
+    },
+    {
+      "dataset": "nfcorpus",
+      "mode": "direct",
+      "variant": "uniform_3bit",
+      "reference": "fp32",
+      "metric": "ndcg_at_10",
+      "family": "vs_fp32/ndcg_at_10",
+      "mean_x": 0.29938397572321024,
+      "mean_y": 0.31097851050439657,
+      "mean_diff": -0.011594534781186305,
+      "ci_low": -0.018677974433732994,
+      "ci_high": -0.004403454061748794,
+      "p_two_sided": 0.0014,
+      "n": 323,
+      "n_boot": 10000,
+      "p_holm": 0.0154
+    },
+    {
+      "dataset": "nfcorpus",
+      "mode": "direct",
+      "variant": "uniform_3bit",
+      "reference": "fp32",
+      "metric": "recall_at_10",
+      "family": "vs_fp32/recall_at_10",
+      "mean_x": 0.14422600012574546,
+      "mean_y": 0.15162298197199428,
+      "mean_diff": -0.007396981846248855,
+      "ci_low": -0.013852170236604937,
+      "ci_high": -0.0019293584211367968,
+      "p_two_sided": 0.005,
+      "n": 323,
+      "n_boot": 10000,
+      "p_holm": 0.055
+    },
+    {
+      "dataset": "nfcorpus",
+      "mode": "direct",
+      "variant": "semq_bins8",
+      "reference": "fp32",
+      "metric": "ndcg_at_10",
+      "family": "vs_fp32/ndcg_at_10",
+      "mean_x": 0.3110185157727904,
+      "mean_y": 0.31097851050439657,
+      "mean_diff": 4.0005268393811876e-05,
+      "ci_low": -0.004276807510143981,
+      "ci_high": 0.004471534106964944,
+      "p_two_sided": 0.971,
+      "n": 323,
+      "n_boot": 10000,
+      "p_holm": 1.0
+    },
+    {
+      "dataset": "nfcorpus",
+      "mode": "direct",
+      "variant": "semq_bins8",
+      "reference": "fp32",
+      "metric": "recall_at_10",
+      "family": "vs_fp32/recall_at_10",
+      "mean_x": 0.14942244993619058,
+      "mean_y": 0.15162298197199428,
+      "mean_diff": -0.0022005320358037136,
+      "ci_low": -0.007355705180396445,
+      "ci_high": 0.002289366762347666,
+      "p_two_sided": 0.3654,
+      "n": 323,
+      "n_boot": 10000,
+      "p_holm": 1.0
+    },
+    {
+      "dataset": "nfcorpus",
+      "mode": "direct",
+      "variant": "uniform_4bit",
+      "reference": "fp32",
+      "metric": "ndcg_at_10",
+      "family": "vs_fp32/ndcg_at_10",
+      "mean_x": 0.30971513085832203,
+      "mean_y": 0.31097851050439657,
+      "mean_diff": -0.0012633796460745647,
+      "ci_low": -0.0060738470284728,
+      "ci_high": 0.00341588326432308,
+      "p_two_sided": 0.6106,
+      "n": 323,
+      "n_boot": 10000,
+      "p_holm": 1.0
+    },
+    {
+      "dataset": "nfcorpus",
+      "mode": "direct",
+      "variant": "uniform_4bit",
+      "reference": "fp32",
+      "metric": "recall_at_10",
+      "family": "vs_fp32/recall_at_10",
+      "mean_x": 0.1484162290429008,
+      "mean_y": 0.15162298197199428,
+      "mean_diff": -0.003206752929093512,
+      "ci_low": -0.008312216619012686,
+      "ci_high": 0.001075481141926362,
+      "p_two_sided": 0.156,
+      "n": 323,
+      "n_boot": 10000,
+      "p_holm": 1.0
+    },
+    {
+      "dataset": "nfcorpus",
+      "mode": "direct",
+      "variant": "noise_0.001",
+      "reference": "fp32",
+      "metric": "ndcg_at_10",
+      "family": "vs_fp32/ndcg_at_10",
+      "mean_x": 0.31175190958793514,
+      "mean_y": 0.31097851050439657,
+      "mean_diff": 0.0007733990835385656,
+      "ci_low": -0.001636136595957001,
+      "ci_high": 0.0032910370531450796,
+      "p_two_sided": 0.5304,
+      "n": 323,
+      "n_boot": 10000,
+      "p_holm": 1.0
+    },
+    {
+      "dataset": "nfcorpus",
+      "mode": "direct",
+      "variant": "noise_0.001",
+      "reference": "fp32",
+      "metric": "recall_at_10",
+      "family": "vs_fp32/recall_at_10",
+      "mean_x": 0.15173140043350364,
+      "mean_y": 0.15162298197199428,
+      "mean_diff": 0.00010841846150932357,
+      "ci_low": -0.0014634932273644514,
+      "ci_high": 0.0017486484691496117,
+      "p_two_sided": 0.9048,
+      "n": 323,
+      "n_boot": 10000,
+      "p_holm": 1.0
+    },
+    {
+      "dataset": "nfcorpus",
+      "mode": "direct",
+      "variant": "noise_0.01",
+      "reference": "fp32",
+      "metric": "ndcg_at_10",
+      "family": "vs_fp32/ndcg_at_10",
+      "mean_x": 0.28912011784641195,
+      "mean_y": 0.31097851050439657,
+      "mean_diff": -0.02185839265798465,
+      "ci_low": -0.0314917013903171,
+      "ci_high": -0.013160896767151833,
+      "p_two_sided": 0.0,
+      "n": 323,
+      "n_boot": 10000,
+      "p_holm": 0.0
+    },
+    {
+      "dataset": "nfcorpus",
+      "mode": "direct",
+      "variant": "noise_0.01",
+      "reference": "fp32",
+      "metric": "recall_at_10",
+      "family": "vs_fp32/recall_at_10",
+      "mean_x": 0.14024182594187548,
+      "mean_y": 0.15162298197199428,
+      "mean_diff": -0.011381156030118812,
+      "ci_low": -0.02043234647985674,
+      "ci_high": -0.0038372459399463044,
+      "p_two_sided": 0.0012,
+      "n": 323,
+      "n_boot": 10000,
+      "p_holm": 0.0168
+    },
+    {
+      "dataset": "nfcorpus",
+      "mode": "direct",
+      "variant": "noise_0.03",
+      "reference": "fp32",
+      "metric": "ndcg_at_10",
+      "family": "vs_fp32/ndcg_at_10",
+      "mean_x": 0.1821673409395146,
+      "mean_y": 0.31097851050439657,
+      "mean_diff": -0.12881116956488198,
+      "ci_low": -0.1490601545468846,
+      "ci_high": -0.10941879856837866,
+      "p_two_sided": 0.0,
+      "n": 323,
+      "n_boot": 10000,
+      "p_holm": 0.0
+    },
+    {
+      "dataset": "nfcorpus",
+      "mode": "direct",
+      "variant": "noise_0.03",
+      "reference": "fp32",
+      "metric": "recall_at_10",
+      "family": "vs_fp32/recall_at_10",
+      "mean_x": 0.08250457181074947,
+      "mean_y": 0.15162298197199428,
+      "mean_diff": -0.06911841016124484,
+      "ci_low": -0.08737225765424088,
+      "ci_high": -0.05263793897883789,
+      "p_two_sided": 0.0,
+      "n": 323,
+      "n_boot": 10000,
+      "p_holm": 0.0
+    }
+  ]
+}
