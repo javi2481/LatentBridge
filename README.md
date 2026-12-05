@@ -39,7 +39,8 @@ El tensor original nunca se modifica para auditarlo. La compresión (reconstrucc
 | Repetición con 10 semillas, media y desvío | **Ejecutado** |
 | Alineación entre dos espacios: Stiefel vs lineal vs relativa, datos sintéticos (E07) | **Ejecutado** |
 | Adaptador PMTP | Implementado según documentación pública; **no ejecutado** |
-| E07 con embeddings reales de dos modelos | Soportado (`--emb-a/--emb-b`); **no ejecutado** aquí |
+| E07 con embeddings reales: GloVe Wikipedia vs GloVe Twitter (vectores de palabras) | **Ejecutado** |
+| E07 con embeddings de oraciones (sentence-transformers) | Soportado (`--emb-a/--emb-b`); **no ejecutado** aquí |
 | Estados ocultos de LLM / comunicación multiagente | Pendiente |
 
 **La cuantización de referencia no es SEMQ, y la memoria compartida de referencia no es PMTP.** No se simula una integración exitosa. El modo `--upstream` falla explícitamente si las dependencias no están disponibles.
@@ -71,7 +72,7 @@ latentbridge --seeds 1 2 3 4 5 --semq --output results/local_multiseed_semq.json
 
 ## Embeddings reales para E07
 
-`latentbridge-crossmodel --emb-a a.npy --emb-b b.npy` acepta embeddings de dos modelos con las filas emparejadas (mismo texto en la misma fila). Ver [docs/real_embeddings.md](docs/real_embeddings.md) para generarlos localmente. Este entorno no pudo descargar modelos, así que ese modo no se ejecutó todavía.
+`latentbridge-crossmodel --emb-a a.npy --emb-b b.npy` acepta embeddings de dos modelos con las filas emparejadas (mismo texto en la misma fila). Ver [docs/real_embeddings.md](docs/real_embeddings.md): incluye el caso ya ejecutado con GloVe (`scripts/glove_pairs.py`) y el de modelos de oraciones, que requiere descargar modelos de Hugging Face y todavía no se ejecutó.
 
 ## Integración PMTP (opcional, pendiente de validación)
 
@@ -109,6 +110,18 @@ El control con filas permutadas recuperó 0% de las identidades correctas a top-
 | 1.0 | 0.709 ± 0.016 | 0.746 ± 0.022 | 0.455 ± 0.031 | 0.001 |
 
 Recall@1 sobre 1000 pares de evaluación (azar = 0.001). El mapa de Stiefel conserva la ortonormalidad a precisión de máquina (defecto ~1e-14) en todos los niveles, pero eso no impide que su recuperación baje cuando los espacios dejan de diferir por una rotación: **conservar la geometría no equivale a conservar el contenido**. En este generador, la restricción ortonormal cuesta poco frente al mapeo libre. El generador es artificial; con modelos reales el resultado puede ser otro, y para eso existe el modo `--emb-a/--emb-b`.
+
+**E07 con embeddings reales (5 semillas):** dos modelos de vectores de palabras entrenados por separado sobre corpus distintos, GloVe Wikipedia+Gigaword (100 dim) y GloVe Twitter (100 dim), con las 20.000 palabras más frecuentes compartidas. Ajuste con 10.000 pares y evaluación con los otros 10.000 (azar = 0.0001).
+
+| Método | Recall@1 | Recall@10 |
+|---|---:|---:|
+| Stiefel (ortonormal) | **0.559 ± 0.002** | **0.787 ± 0.002** |
+| Lineal libre (ridge) | 0.464 ± 0.002 | 0.721 ± 0.002 |
+| Relative Representations (256 anclas) | 0.171 ± 0.009 | 0.372 ± 0.016 |
+| Sin alinear | 0.000 | 0.001 |
+| Control mezclado | 0.0001 | 0.002 |
+
+Con datos reales, el mapa ortonormal supera al lineal libre en unos 10 puntos, al revés que en el generador sintético. Es coherente con la literatura de alineación de embeddings de palabras (Xing et al., 2015; Smith et al., 2017), donde la restricción ortogonal actúa como regularización. Límites: son vectores de palabras estáticos, no estados ocultos de LLM; ambos modelos usan el mismo algoritmo (GloVe); no se ajustaron hiperparámetros (ridge fijo en 1e-3, 256 anclas), así que el lineal y la representación relativa podrían mejorar con ajuste.
 
 ## Documentación
 

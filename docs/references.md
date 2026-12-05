@@ -13,3 +13,8 @@
 - Causal audit: https://arxiv.org/abs/2608.04893
 
 Las referencias de investigación futura no son dependencias actuales. Se atribuye explícitamente cada proyecto y no se copia código upstream. Este laboratorio no es una implementación oficial ni una colaboración confirmada. POLYDIM declara MIT; SEMQ declara PolyForm Noncommercial 1.0.0. Revisar licencias en las revisiones instaladas, conservar avisos y solicitar permiso antes de uso comercial de SEMQ.
+
+## Alineación ortogonal de embeddings (E07)
+- Xing, Wang, Liu, Lin (2015). Normalized Word Embedding and Orthogonal Transform for Bilingual Word Translation. NAACL.
+- Smith, Turban, Hamblin, Hammerla (2017). Offline bilingual word vectors, orthogonal transformations and the inverted softmax. ICLR. https://arxiv.org/abs/1702.03859
+- Pennington, Socher, Manning (2014). GloVe: Global Vectors for Word Representation. EMNLP. Vectores usados vía releases de gensim-data: https://github.com/RaRe-Technologies/gensim-data

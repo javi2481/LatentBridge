@@ -2,7 +2,19 @@
 
 El experimento de alineación (E07) se ejecutó con un generador sintético. Para responder la pregunta con modelos reales hace falta generar embeddings del **mismo texto** con dos modelos distintos y pasarlos emparejados (fila *i* de A y fila *i* de B corresponden al mismo texto).
 
-## Pasos (en tu máquina, CPU alcanza)
+## Opción A, ya ejecutada: vectores de palabras GloVe (sin Hugging Face)
+
+```bash
+mkdir -p downloads
+curl -L -o downloads/wiki100.gz https://github.com/RaRe-Technologies/gensim-data/releases/download/glove-wiki-gigaword-100/glove-wiki-gigaword-100.gz
+curl -L -o downloads/twitter100.gz https://github.com/RaRe-Technologies/gensim-data/releases/download/glove-twitter-100/glove-twitter-100.gz
+python scripts/glove_pairs.py downloads/wiki100.gz downloads/twitter100.gz --rows 20000 --out data/glove
+latentbridge-crossmodel --emb-a data/glove/a.npy --emb-b data/glove/b.npy --output results/local_glove.json
+```
+
+Descarga ~540 MB; la evaluación tarda menos de un minuto en CPU. Resultado de referencia: `results/crossmodel_glove_wiki_vs_twitter.json`.
+
+## Opción B, pendiente: modelos de oraciones (en tu máquina, CPU alcanza)
 
 ```bash
 python -m pip install -e '.[test]' sentence-transformers

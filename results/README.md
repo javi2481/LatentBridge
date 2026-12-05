@@ -25,6 +25,7 @@ Todos los archivos son salida real de ejecuciones locales con vectores sintétic
 | `semq_seed42.json` | `latentbridge --seed 42 --semq` | Experimento de referencia + controles SEMQ con `Floor` + compresión SEMQ |
 | `multiseed_10.json` | `latentbridge --seeds 1 … 10 --semq` | Media, desvío, mínimo y máximo de las métricas en 10 semillas |
 | `crossmodel_synthetic.json` | `latentbridge-crossmodel --seeds 0 1 2 3 4` | E07: Stiefel vs lineal vs relativa por nivel de distorsión |
+| `crossmodel_glove_wiki_vs_twitter.json` | `scripts/glove_pairs.py` + `latentbridge-crossmodel --emb-a … --emb-b …` | E07 con embeddings reales: GloVe Wikipedia vs GloVe Twitter, 20.000 palabras |
 
 ## SEMQ: controles con `Floor` (10 semillas)
 
@@ -57,4 +58,4 @@ Desvíos ≤ 0.003 en todas las filas. Recall@1 de identidades sintéticas = 1.0
 
 ## E07: alineación entre espacios
 
-Ver la tabla en el README principal y el detalle por método, semilla y recall@10 en `crossmodel_synthetic.json`. El control con pares mezclados queda en el nivel de azar en todos los niveles, lo que confirma que la recuperación medida proviene de los pares correctos.
+Ver las tablas en el README principal y el detalle en `crossmodel_synthetic.json` y `crossmodel_glove_wiki_vs_twitter.json`. Los vectores GloVe se descargaron de las releases de gensim-data en GitHub y se leyeron como texto numérico, sin ejecutar código descargado; `data/` no se sube al repositorio. El control con pares mezclados queda en el nivel de azar en todos los niveles, lo que confirma que la recuperación medida proviene de los pares correctos.

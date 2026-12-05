@@ -49,9 +49,15 @@ def fit_linear(a, b, ridge=1e-3):
 
 
 def recall(query, corpus, k=1):
+    """Fraction of queries whose paired row (same index) ranks in the top k.
+
+    Counts strictly better-scoring rows instead of sorting every row, which is
+    O(n^2) and exact; ties are resolved in the target's favour.
+    """
     scores = rows_unit(query) @ rows_unit(corpus).T
-    top = np.argsort(-scores, axis=1, kind='stable')[:, :k]
-    return float(np.mean(np.any(top == np.arange(len(query))[:, None], axis=1)))
+    target = scores[np.arange(len(query)), np.arange(len(query))][:, None]
+    better = np.sum(scores > target, axis=1)
+    return float(np.mean(better < k))
 
 
 def evaluate(a, b, train_frac=0.5, anchors=256, seed=0):
