@@ -8,6 +8,7 @@ Proyecto de investigación aplicada inspirado en [POLYDIM / EinsofOS](https://gi
 
 1. ¿Una auditoría simbólica complementa la verificación geométrica y numérica de tensores transportados por PMTP? ¿Qué cambios detecta, cuáles ignora y cuáles afectan una tarea de recuperación?
 2. (Desde v0.2) ¿Un mapeo ortonormal (restricción de Stiefel, la que usa POLYDIM) alcanza para traducir entre los espacios de dos modelos distintos, comparado con un mapeo lineal sin restricción y con Relative Representations?
+3. (Desde v0.3) ¿Esa traducción sirve en una tarea de recuperación real con relevancia etiquetada (BEIR), frente a usar el modelo receptor directamente (techo) o el emisor solo?
 
 ```mermaid
 flowchart TD
@@ -40,8 +41,12 @@ El tensor original nunca se modifica para auditarlo. La compresión (reconstrucc
 | Alineación entre dos espacios: Stiefel vs lineal vs relativa, datos sintéticos (E07) | **Ejecutado** |
 | Adaptador PMTP | Implementado según documentación pública; **no ejecutado** |
 | E07 con embeddings reales: GloVe Wikipedia vs GloVe Twitter (vectores de palabras) | **Ejecutado** |
-| E07 con embeddings de oraciones: MiniLM vs bge-small y MiniLM vs mpnet sobre SciFact | **Ejecutado** |
-| E09: recuperación entre modelos en SciFact/BEIR (nDCG@10, Recall@10) | **Ejecutado** |
+| Reproducción independiente de E07 GloVe (otra máquina) | **Ejecutado**, coincide exactamente |
+| Ajuste de hiperparámetros de los baselines solo con validación interna (`--tune`) | **Ejecutado** |
+| E07 con embeddings de oraciones sobre SciFact: MiniLM vs bge-small, mpnet y multilingual-e5-small | **Ejecutado** |
+| Chequeo de independencia entre modelos (coordenadas compartidas) | **Ejecutado** |
+| E09: recuperación entre modelos en BEIR SciFact y NFCorpus (nDCG@10, Recall@10) | **Ejecutado** |
+| E09: intervalos de confianza por consulta (bootstrap pareado, Holm) | **Ejecutado** |
 | Estados ocultos de LLM / comunicación multiagente | Pendiente |
 
 **La cuantización de referencia no es SEMQ, y la memoria compartida de referencia no es PMTP.** No se simula una integración exitosa. El modo `--upstream` falla explícitamente si las dependencias no están disponibles.
@@ -71,9 +76,20 @@ latentbridge --semq --output results/local_semq.json
 latentbridge --seeds 1 2 3 4 5 --semq --output results/local_multiseed_semq.json
 ```
 
-## Embeddings reales para E07
+## Embeddings reales para E07 y recuperación (E09)
 
-`latentbridge-crossmodel --emb-a a.npy --emb-b b.npy` acepta embeddings de dos modelos con las filas emparejadas (mismo texto en la misma fila). Ver [docs/real_embeddings.md](docs/real_embeddings.md): incluye el caso ya ejecutado con GloVe (`scripts/glove_pairs.py`) y el de modelos de oraciones, que requiere descargar modelos de Hugging Face y todavía no se ejecutó.
+`latentbridge-crossmodel --emb-a a.npy --emb-b b.npy [--tune]` acepta embeddings de dos modelos con las filas emparejadas (mismo texto en la misma fila). Ver [docs/real_embeddings.md](docs/real_embeddings.md): GloVe (`scripts/glove_pairs.py`) y modelos de oraciones (`scripts/scifact_texts.py`, `scripts/make_embeddings.py`).
+
+E09 requiere `sentence-transformers` y los datasets públicos de BEIR (SciFact, NFCorpus; descargados a `downloads/`, no versionados):
+
+```bash
+python -m pip install -e '.[test]' sentence-transformers
+python scripts/beir_retrieval.py downloads/scifact/scifact --external downloads/nfcorpus/nfcorpus/corpus.jsonl \
+  --model-a sentence-transformers/all-MiniLM-L6-v2 --model-b intfloat/multilingual-e5-small \
+  --query-prefix-b "query: " --doc-prefix-b "passage: " --cache data/retrieval \
+  --output results/retrieval_scifact_minilm_to_me5.json
+python scripts/bootstrap_e09.py --output results/bootstrap_e09.json   # después de correr las 12 condiciones
+```
 
 ## Integración PMTP (opcional, pendiente de validación)
 
@@ -124,6 +140,33 @@ Recall@1 sobre 1000 pares de evaluación (azar = 0.001). El mapa de Stiefel cons
 
 Con datos reales, el mapa ortonormal supera al lineal libre en unos 10 puntos, al revés que en el generador sintético. Es coherente con la literatura de alineación de embeddings de palabras (Xing et al., 2015; Smith et al., 2017), donde la restricción ortogonal actúa como regularización. Límites: son vectores de palabras estáticos, no estados ocultos de LLM; ambos modelos usan el mismo algoritmo (GloVe); la tabla usa ridge fijo en 1e-3 y 256 anclas. Con ajuste de hiperparámetros sobre validación interna (`--tune`, sin tocar los pares de evaluación), el lineal sube a 0.491 y la relativa a 0.232; Stiefel sigue primero (ver [results/README.md](results/README.md)).
 
+## Resultados v0.3 (embeddings reales, medidos)
+
+Detalle completo, comandos y archivos en [results/README.md](results/README.md). Emisor: all-MiniLM-L6-v2 en todos los casos; 5 semillas.
+
+**1. Muchos modelos "distintos" no son independientes.** bge-small-en-v1.5, gte-small y e5-small-v2 comparten coordenadas con MiniLM (correlación media de la misma coordenada 0.25–0.30; sin ningún mapeo recuperan 67–85% de los textos). multilingual-e5-small no (correlación 0.002, recuperación sin alinear 0.000): es el par independiente de referencia. Los resultados con pares que comparten coordenadas son optimistas.
+
+**2. Identificar el mismo texto (E07) está saturado** con abstracts de SciFact: Stiefel 0.97–0.998 de recall@1, lineal ajustado 0.945–0.995. No discrimina.
+
+**3. Recuperación real (E09), par independiente MiniLM → multilingual-e5-small, nDCG@10:**
+
+| | SciFact | NFCorpus |
+|---|---:|---:|
+| Techo: consultas con el receptor | 0.681 | 0.311 |
+| Solo el emisor (MiniLM) | 0.648 | 0.319 |
+| Sin alinear | 0.002 | 0.008 |
+| Stiefel (ajuste en el corpus / externo) | **0.510 / 0.353** | **0.231 / 0.161** |
+| Lineal ajustado (ajuste en el corpus / externo) | 0.499 / 0.327 | 0.207 / 0.140 |
+
+Los mapas se ajustan con documentos (del corpus buscado o de otro corpus), nunca con consultas ni relevancia.
+
+**4. Con intervalos de confianza** (bootstrap pareado sobre consultas, 12 condiciones = 2 datasets × 3 pares × 2 ajustes, Holm):
+- Stiefel supera al lineal ajustado con significancia en **8 de 12** condiciones (+2 a +7 puntos); el lineal no lo supera con significancia en ninguna.
+- Traducir queda significativamente **por debajo de usar el emisor solo** en 12 de 12 (Stiefel) y 11 de 12 (lineal).
+- Con el par independiente, el mejor mapeo recupera ~75% del techo con ajuste en el corpus y ~52% con un corpus externo.
+
+**Qué significa para la hipótesis de POLYDIM.** La restricción ortonormal es un buen sesgo para traducir entre espacios de modelos distintos: iguala o mejora al mapeo libre. Pero traducir pierde calidad de forma clara, más aún entre modelos realmente independientes o con un mapa ajustado en otro dominio, y nunca superó a que el emisor trabaje en su propio espacio. Límites: embeddings de oraciones (no estados ocultos de LLM), un solo emisor, un solo par independiente, dos datasets de ~300 consultas. No es una validación de POLYDIM ni de PMTP, que sigue sin ejecutarse.
+
 ## Documentación
 
 - [Arquitectura](docs/architecture.md)
@@ -132,6 +175,8 @@ Con datos reales, el mapa ortonormal supera al lineal libre en unos 10 puntos, a
 - [Resultados de referencia](results/README.md)
 - [Fuentes y licencias](docs/references.md)
 - [Embeddings reales para E07](docs/real_embeddings.md)
+- [Reproducciones independientes](docs/reproductions.md)
+- [Cambios por versión](CHANGELOG.md)
 - [Hoja de ruta](docs/roadmap.md)
 - [Reglas para agentes colaboradores](AGENTS.md)
 
