@@ -5,6 +5,7 @@ Rebuilds E09 conditions from the embedding cache written by scripts/beir_retriev
 and bootstraps the per-query differences:
 - stiefel - linear_tuned  (does the orthonormal constraint help?)
 - stiefel - a_native and linear_tuned - a_native  (does translating ever beat model A alone?)
+- stiefel_centered vs linear_centered, vs stiefel and vs a_native (translation + rotation)
 p-values are Holm-adjusted within each comparison family (all conditions of the run).
 
 Without --config it reproduces the v0.3 run (3 pairs from MiniLM, SciFact and NFCorpus).
@@ -37,7 +38,9 @@ DEFAULT_CONFIG = {
     'datasets': {'scifact': {'external': 'nfcorpus'}, 'nfcorpus': {'external': 'scifact'}},
     'pairs': [['minilm', 'bge'], ['minilm', 'mpnet'], ['minilm', 'me5']],
 }
-COMPARISONS = (('stiefel', 'linear_tuned'), ('stiefel', 'a_native'), ('linear_tuned', 'a_native'))
+COMPARISONS = (('stiefel', 'linear_tuned'), ('stiefel', 'a_native'), ('linear_tuned', 'a_native'),
+               ('stiefel_centered', 'linear_centered'), ('stiefel_centered', 'stiefel'),
+               ('stiefel_centered', 'a_native'))
 
 
 def _model(cfg, key):
@@ -102,7 +105,7 @@ def main():
             for s in args.seeds:
                 sub = np.random.default_rng(s).permutation(len(fa))[:int(0.8 * len(fa))]
                 built = build_methods(va['q'], vb['q'], va['c'], vb['c'], fa[sub], fb[sub], seed=s)
-                for name in ('stiefel', 'linear_tuned', 'a_native', 'ceiling_b'):
+                for name in ('stiefel', 'linear_tuned', 'a_native', 'ceiling_b', 'stiefel_centered', 'linear_centered'):
                     q, c = built['methods'][name]
                     per_method.setdefault(name, []).append(per_query_scores(
                         q, c, data['q_ids'], data['doc_ids'], data['qrels'],
@@ -116,7 +119,8 @@ def main():
             conditions.append(cond)
             m = cond['mean_ndcg_at_10']
             print(f"{ds:8s} {spec['pair']:15s} {fit:13s} ceil {m['ceiling_b']:.3f} A {m['a_native']:.3f} "
-                  f"S {m['stiefel']:.3f} L {m['linear_tuned']:.3f} | S-L "
+                  f"S {m['stiefel']:.3f} L {m['linear_tuned']:.3f} Sc {m['stiefel_centered']:.3f} "
+                  f"Lc {m['linear_centered']:.3f} | S-L "
                   f"{cond['stiefel_minus_linear_tuned']['mean_diff']:+.3f} "
                   f"[{cond['stiefel_minus_linear_tuned']['ci_low']:+.3f}, "
                   f"{cond['stiefel_minus_linear_tuned']['ci_high']:+.3f}]", flush=True)

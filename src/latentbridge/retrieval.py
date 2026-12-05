@@ -69,6 +69,14 @@ def build_methods(q_a, q_b, c_a, c_b, fit_a, fit_b, seed=0):
     methods['linear_tuned'] = (qa @ fit_linear(fit_a, fit_b, ridge), c_b)
     methods['relative_tuned'] = (qa @ fit_a[:anchors].T, rows_unit(c_b) @ fit_b[:anchors].T)
     methods['shuffled_control'] = (qa @ fit_stiefel(fit_a, shuffled), c_b)
+    # Centered variants: subtract the sender's fit mean (and fit on centered pairs) before mapping.
+    # A pure rotation keeps a large shared offset of an anisotropic sender, which becomes a
+    # per-document bias in the receiver space; translation + rotation removes it.
+    mu_a, mu_b = fit_a.mean(axis=0), fit_b.mean(axis=0)
+    ca, cb = fit_a - mu_a, fit_b - mu_b
+    ridge_c, _ = tune_ridge(ca, cb, seed=seed)
+    methods['stiefel_centered'] = ((qa - mu_a) @ fit_stiefel(ca, cb), c_b)
+    methods['linear_centered'] = ((qa - mu_a) @ fit_linear(ca, cb, ridge_c), c_b)
     return {'methods': methods, 'ridge': ridge, 'anchors': anchors, 'fit_pairs': len(fit_a)}
 
 
