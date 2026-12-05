@@ -26,6 +26,7 @@ Todos los archivos son salida real de ejecuciones locales con vectores sintétic
 | `multiseed_10.json` | `latentbridge --seeds 1 … 10 --semq` | Media, desvío, mínimo y máximo de las métricas en 10 semillas |
 | `crossmodel_synthetic.json` | `latentbridge-crossmodel --seeds 0 1 2 3 4` | E07: Stiefel vs lineal vs relativa por nivel de distorsión |
 | `crossmodel_glove_wiki_vs_twitter.json` | `scripts/glove_pairs.py` + `latentbridge-crossmodel --emb-a … --emb-b …` | E07 con embeddings reales: GloVe Wikipedia vs GloVe Twitter, 20.000 palabras |
+| `repro_glove_wiki_vs_twitter.json` | mismo comando, otra máquina (Windows 11, NumPy 2.5.5) | Reproducción independiente; coincide exactamente (ver `docs/reproductions.md`) |
 
 ## SEMQ: controles con `Floor` (10 semillas)
 
