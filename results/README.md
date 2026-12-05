@@ -59,3 +59,19 @@ Desvíos ≤ 0.003 en todas las filas. Recall@1 de identidades sintéticas = 1.0
 ## E07: alineación entre espacios
 
 Ver las tablas en el README principal y el detalle en `crossmodel_synthetic.json` y `crossmodel_glove_wiki_vs_twitter.json`. Los vectores GloVe se descargaron de las releases de gensim-data en GitHub y se leyeron como texto numérico, sin ejecutar código descargado; `data/` no se sube al repositorio. El control con pares mezclados queda en el nivel de azar en todos los niveles, lo que confirma que la recuperación medida proviene de los pares correctos.
+
+## E07 con ajuste de hiperparámetros (comparación justa)
+
+`crossmodel_glove_tuned.json`: `latentbridge-crossmodel --emb-a data/glove/a.npy --emb-b data/glove/b.npy --seeds 0 1 2 3 4 --tune`.
+Ridge (1e-5 … 1e-1) y cantidad de anclas (64 … 2048) se eligen por recall@1 en un 20% de validación **dentro de los pares de entrenamiento**; los pares de evaluación no se usan para elegir (hay un test que reemplaza las filas de evaluación por ruido y verifica que la elección no cambia). Luego se reajusta con todo el entrenamiento. Stiefel no tiene hiperparámetros.
+
+| Método | Recall@1 | Recall@10 |
+|---|---:|---:|
+| Stiefel (ortonormal) | **0.559 ± 0.002** | **0.786 ± 0.002** |
+| Lineal ridge 1e-3 (v0.2) | 0.464 ± 0.002 | 0.721 ± 0.002 |
+| Lineal ridge ajustado (1e-5 en 5/5 semillas) | 0.491 ± 0.001 | 0.742 ± 0.002 |
+| Relativa, 256 anclas (v0.2) | 0.171 ± 0.009 | 0.372 ± 0.016 |
+| Relativa ajustada (2048 anclas en 4/5, 1024 en 1/5) | 0.232 ± 0.006 | 0.447 ± 0.007 |
+| Control mezclado | 0.0001 | 0.002 |
+
+El ajuste mejora al lineal en ~3 puntos y a la relativa en ~6, pero Stiefel sigue ~7 puntos arriba. Ambos valores elegidos quedaron en el borde de la grilla; una prueba exploratoria solo sobre validación (semillas 0–2) con ridge 1e-8 y 1e-6 y con 4096/8000 anclas mostró meseta (lineal 0.625–0.645 sin cambios; relativa +0.01 como máximo, frente a 0.68–0.69 de Stiefel en la misma validación), así que extender la grilla no cambia la conclusión. El recall de validación es más alto que el de evaluación porque hay 2.000 candidatos en lugar de 10.000.

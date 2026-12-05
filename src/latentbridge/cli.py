@@ -43,12 +43,16 @@ def crossmodel_main():
     p.add_argument('--seeds', type=int, nargs='+', default=[0, 1, 2])
     p.add_argument('--emb-a', type=Path, help='.npy embeddings from model A (rows paired with --emb-b)')
     p.add_argument('--emb-b', type=Path, help='.npy embeddings from model B')
+    p.add_argument('--tune', action='store_true',
+                   help='also report ridge/anchors tuned on an internal split of training pairs (real embeddings)')
     p.add_argument('--output', type=Path)
     args = p.parse_args()
     from .crossmodel import run_synthetic, run_files
     if bool(args.emb_a) != bool(args.emb_b):
         p.error('--emb-a and --emb-b must be given together')
-    result = run_files(args.emb_a, args.emb_b, args.seeds) if args.emb_a else run_synthetic(args.seeds)
+    if args.tune and not args.emb_a:
+        p.error('--tune is only supported with --emb-a/--emb-b')
+    result = run_files(args.emb_a, args.emb_b, args.seeds, args.tune) if args.emb_a else run_synthetic(args.seeds)
     _emit(result, args.output)
 
 
