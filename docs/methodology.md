@@ -17,9 +17,12 @@ E08: reconstrucción aproximada con `Codec.decode` de SEMQ frente a cuantizació
 ## Hipótesis nuevas (v0.2)
 H4: si dos espacios difieren por algo más que una rotación, un mapa ortonormal pierde recuperación frente a uno lineal libre; la restricción conserva la geometría del emisor, no el contenido del receptor. H5: a igualdad de bytes, la reconstrucción de SEMQ conserva más similitud angular que una cuantización uniforme por coordenada.
 
+## Estado de las hipótesis (v0.3)
+H4 se cumplió en el generador sintético, pero **no** con embeddings reales: con GloVe y con modelos de oraciones el mapa ortonormal iguala o supera al lineal libre ajustado (E09: mejor con significancia en 8 de 12 condiciones, nunca peor con significancia). H6 (nueva): un mapa ajustado solo con documentos permite buscar con consultas de otro modelo, pero no supera al emisor trabajando en su propio espacio. Se cumplió en 12 de 12 condiciones para Stiefel. H7 (nueva): modelos de la misma familia pueden compartir coordenadas, lo que infla la alineación aparente. Se cumplió: bge-small, gte-small y e5-small-v2 comparten coordenadas con MiniLM; multilingual-e5-small no.
+
 ## Próximas pruebas
 - Hecho en v0.2: 10 semillas y floor SEMQ calibrado con una reconstrucción nula separada para evaluar. Pendiente: reconstrucciones nulas reales (otro hardware, otro batch size), más dimensiones y más nulos.
-- Usar embeddings reales y un dataset con relevancia etiquetada (SciFact/BEIR); comparar recall y nDCG con FP32 y cuantización de referencia. Mantener consultas y corpus alineados y evitar ajustar sobre test.
+- Hecho en v0.3: embeddings reales y BEIR (SciFact, NFCorpus) para alineación entre modelos (E09), con ajuste sin tocar test e intervalos por consulta. Pendiente: más pares independientes y la dirección inversa, un tercer dataset, y E08 (compresión SEMQ vs FP32 y cuantización de referencia) medido con nDCG en BEIR.
 - Medir latencia con repeticiones, warmup, p50/p95, hardware y costos por etapa; comparar bytes reales incluyendo metadatos. No extrapolar a inferencia completa.
 - Evaluar modelos reales solo después: controles de ningún mensaje, mensaje correcto, mensaje equivocado, aleatorio y texto con el mismo conocimiento. Receptor sin acceso a la información original. Registrar modelo, capas y revisiones. No afirmar causalidad sin controles.
 
