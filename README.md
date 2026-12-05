@@ -41,6 +41,7 @@ El tensor original nunca se modifica para auditarlo. La compresión (reconstrucc
 | Adaptador PMTP | Implementado según documentación pública; **no ejecutado** |
 | E07 con embeddings reales: GloVe Wikipedia vs GloVe Twitter (vectores de palabras) | **Ejecutado** |
 | E07 con embeddings de oraciones: MiniLM vs bge-small y MiniLM vs mpnet sobre SciFact | **Ejecutado** |
+| E09: recuperación entre modelos en SciFact/BEIR (nDCG@10, Recall@10) | **Ejecutado** |
 | Estados ocultos de LLM / comunicación multiagente | Pendiente |
 
 **La cuantización de referencia no es SEMQ, y la memoria compartida de referencia no es PMTP.** No se simula una integración exitosa. El modo `--upstream` falla explícitamente si las dependencias no están disponibles.
