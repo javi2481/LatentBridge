@@ -53,6 +53,53 @@ El tensor original nunca se modifica para auditarlo. La compresión (reconstrucc
 | Auditoría contra impacto en recuperación (pregunta 1): SEMQ Floor y referencia vs cambios del top-10 | **Ejecutado** (fase 2) |
 | Estados ocultos de LLM / comunicación multiagente | Pendiente |
 
+### Mapa de lo hecho
+
+Cada pregunta, los experimentos que la abordan y lo que se encontró. En verde, lo ejecutado; en amarillo con borde punteado, lo pendiente; en azul, los hallazgos principales.
+
+```mermaid
+flowchart LR
+ Q1["Pregunta 1<br/>¿La auditoría detecta<br/>lo que importa?"]
+ Q2["Pregunta 2<br/>¿Se puede traducir<br/>entre modelos?"]
+ Q3["Pregunta 3<br/>¿La traducción sirve<br/>para buscar?"]
+
+ Q1 --> E06["E06: SEMQ Floor<br/>(sintético, v0.2)"]:::done
+ Q1 --> AI["Auditoría vs impacto<br/>(BEIR, v0.5)"]:::done
+ Q1 --> PM["Transporte PMTP real"]:::pending
+ Q2 --> E07a["E07 sintético (v0.2)"]:::done
+ Q2 --> E07b["E07 GloVe y oraciones<br/>(v0.2–v0.3)"]:::done
+ Q3 --> E09a["E09: SciFact y NFCorpus<br/>(v0.3)"]:::done
+ Q3 --> E09b["E09 robustez: ArguAna,<br/>dirección inversa, centrado (v0.4)"]:::done
+ C["Compresión"] --> E08a["E08 sintético (v0.2)"]:::done
+ C --> E08b["E08 en BEIR (v0.5)"]:::done
+
+ AI --> R1["Marca de más y no ve<br/>la pérdida de su propio codec"]:::finding
+ E07b --> R2["Ortonormal ≥ lineal<br/>si se centra antes"]:::finding
+ E09b --> R2
+ E09b --> R3["Traducir nunca supera<br/>al emisor solo"]:::finding
+ E08b --> R4["A 4 bits la búsqueda casi no cambia;<br/>SEMQ ≈ uniforme"]:::finding
+
+ classDef done fill:#d4edda,stroke:#2e7d32,color:#1b1b1b
+ classDef pending fill:#fff3cd,stroke:#b26a00,stroke-dasharray:5 5,color:#1b1b1b
+ classDef finding fill:#e3f2fd,stroke:#1565c0,color:#1b1b1b
+```
+
+### Versiones
+
+```mermaid
+flowchart LR
+ v01["v0.1<br/>Transporte de referencia,<br/>auditoría SHA-256 y coseno"]:::done
+ v02["v0.2<br/>SEMQ Floor, compresión,<br/>E07 sintético y GloVe"]:::done
+ v03["v0.3<br/>Embeddings de oraciones,<br/>E09 en BEIR, bootstrap"]:::done
+ v04["v0.4<br/>Robustez de E09,<br/>centrado automático"]:::done
+ v05["v0.5<br/>E08 en BEIR,<br/>auditoría vs impacto"]:::done
+ nx["Próximo<br/>PMTP real"]:::pending
+ v01 --> v02 --> v03 --> v04 --> v05 --> nx
+
+ classDef done fill:#d4edda,stroke:#2e7d32,color:#1b1b1b
+ classDef pending fill:#fff3cd,stroke:#b26a00,stroke-dasharray:5 5,color:#1b1b1b
+```
+
 **La cuantización de referencia no es SEMQ, y la memoria compartida de referencia no es PMTP.** No se simula una integración exitosa. El modo `--upstream` falla explícitamente si las dependencias no están disponibles.
 
 ## Instalación y ejecución (CPU, sin API ni GPU)
@@ -209,6 +256,7 @@ Detalle, tablas y comandos en [results/README.md](results/README.md) (secciones 
 - [Reproducciones independientes](docs/reproductions.md)
 - [Cambios por versión](CHANGELOG.md)
 - [Hoja de ruta](docs/roadmap.md)
+- [Revisión del upstream PMTP antes de ejecutar](docs/pmtp_review.md)
 - [Reglas para agentes colaboradores](AGENTS.md)
 
 ## Licencia
