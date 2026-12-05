@@ -50,6 +50,7 @@ El tensor original nunca se modifica para auditarlo. La compresión (reconstrucc
 | E09 fase 1: dirección inversa, segundo emisor, ArguAna (24 condiciones) | **Ejecutado** (v0.4) |
 | Mapas centrados y elección automática del centrado sin consultas ni etiquetas | **Ejecutado** (v0.4) |
 | E08 con recuperación real: SEMQ vs uniforme a igual cantidad de bytes reales, SciFact y NFCorpus | **Ejecutado** (fase 2) |
+| Auditoría contra impacto en recuperación (pregunta 1): SEMQ Floor y referencia vs cambios del top-10 | **Ejecutado** (fase 2) |
 | Estados ocultos de LLM / comunicación multiagente | Pendiente |
 
 **La cuantización de referencia no es SEMQ, y la memoria compartida de referencia no es PMTP.** No se simula una integración exitosa. El modo `--upstream` falla explícitamente si las dependencias no están disponibles.
