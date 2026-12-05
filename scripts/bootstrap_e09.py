@@ -6,6 +6,8 @@ and bootstraps the per-query differences:
 - stiefel - linear_tuned  (does the orthonormal constraint help?)
 - stiefel - a_native and linear_tuned - a_native  (does translating ever beat model A alone?)
 - stiefel_centered vs linear_centered, vs stiefel and vs a_native (translation + rotation)
+- stiefel_auto vs linear_auto and vs a_native (centering chosen on fit pairs only), and whether
+  that label-free choice matches the variant that is better on the test queries (oracle)
 p-values are Holm-adjusted within each comparison family (all conditions of the run).
 
 Without --config it reproduces the v0.3 run (3 pairs from MiniLM, SciFact and NFCorpus).
@@ -40,7 +42,7 @@ DEFAULT_CONFIG = {
 }
 COMPARISONS = (('stiefel', 'linear_tuned'), ('stiefel', 'a_native'), ('linear_tuned', 'a_native'),
                ('stiefel_centered', 'linear_centered'), ('stiefel_centered', 'stiefel'),
-               ('stiefel_centered', 'a_native'))
+               ('stiefel_centered', 'a_native'), ('stiefel_auto', 'linear_auto'), ('stiefel_auto', 'a_native'))
 
 
 def _model(cfg, key):
@@ -101,11 +103,13 @@ def main():
         mask = fit_mask(data['doc_ids'], data['q_ids'])
         fits = {'target_corpus': (va['c'][mask], vb['c'][mask]), 'external': (va['x'], vb['x'])}
         for fit, (fa, fb) in fits.items():
-            per_method = {}
+            per_method, choices = {}, []
             for s in args.seeds:
                 sub = np.random.default_rng(s).permutation(len(fa))[:int(0.8 * len(fa))]
                 built = build_methods(va['q'], vb['q'], va['c'], vb['c'], fa[sub], fb[sub], seed=s)
-                for name in ('stiefel', 'linear_tuned', 'a_native', 'ceiling_b', 'stiefel_centered', 'linear_centered'):
+                choices.append(built['centering'])
+                for name in ('stiefel', 'linear_tuned', 'a_native', 'ceiling_b', 'stiefel_centered', 'linear_centered',
+                             'stiefel_auto', 'linear_auto'):
                     q, c = built['methods'][name]
                     per_method.setdefault(name, []).append(per_query_scores(
                         q, c, data['q_ids'], data['doc_ids'], data['qrels'],
@@ -116,11 +120,18 @@ def main():
                     'queries': int(len(avg['stiefel'])), 'mean_ndcg_at_10': {k: float(v.mean()) for k, v in avg.items()}}
             for x, y in COMPARISONS:
                 cond[f'{x}_minus_{y}'] = paired_bootstrap(avg[x] - avg[y], args.n_boot, seed=0)
+            # Did the label-free choice match the variant that is actually better on the test queries?
+            oracle = {'stiefel': bool(avg['stiefel_centered'].mean() > avg['stiefel'].mean()),
+                      'linear': bool(avg['linear_centered'].mean() > avg['linear_tuned'].mean())}
+            cond['centering'] = {k: {'chosen_per_seed': [c[k] for c in choices], 'oracle': oracle[k],
+                                     'agreement': float(np.mean([c[k] == oracle[k] for c in choices]))}
+                                 for k in oracle}
             conditions.append(cond)
             m = cond['mean_ndcg_at_10']
             print(f"{ds:8s} {spec['pair']:15s} {fit:13s} ceil {m['ceiling_b']:.3f} A {m['a_native']:.3f} "
                   f"S {m['stiefel']:.3f} L {m['linear_tuned']:.3f} Sc {m['stiefel_centered']:.3f} "
-                  f"Lc {m['linear_centered']:.3f} | S-L "
+                  f"Lc {m['linear_centered']:.3f} Sa {m['stiefel_auto']:.3f} La {m['linear_auto']:.3f} "
+                  f"agree S {cond['centering']['stiefel']['agreement']:.1f} | S-L "
                   f"{cond['stiefel_minus_linear_tuned']['mean_diff']:+.3f} "
                   f"[{cond['stiefel_minus_linear_tuned']['ci_low']:+.3f}, "
                   f"{cond['stiefel_minus_linear_tuned']['ci_high']:+.3f}]", flush=True)

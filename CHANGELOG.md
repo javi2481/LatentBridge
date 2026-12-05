@@ -6,10 +6,12 @@
 - E09 phase 1: configurable `bootstrap_e09.py` (`configs/e09_phase1.json`), reverse direction and a second sender (4 independent pairs), ArguAna as third dataset (24 conditions).
 - `--ignore-identical-ids` (BEIR behaviour for ArguAna) and query-free transductive fits (`fit_mask`).
 - `stiefel_centered` and `linear_centered` methods (subtract the sender fit mean before mapping).
+- `tune_centering`, `stiefel_auto`, `linear_auto`: choose centering per map on fit pairs only (no queries, no labels).
 
 ### Findings
 - Pure Stiefel collapses with an anisotropic sender (multilingual-e5-small); centering fixes it. Centered Stiefel beats centered linear in 17 of 24 conditions, never significantly worse.
 - No mapping beats the sender alone with significance in any of 24 conditions.
+- Label-free centering choice matches the test-optimal variant for Stiefel in 98% of choices (mean regret 0.0008 nDCG@10) but only 44% for linear. Stiefel auto beats linear auto in 17/24 conditions, never significantly worse; beats the oracle-best linear in 20/24.
 
 ## 0.3.0 (2026-12-05)
 
