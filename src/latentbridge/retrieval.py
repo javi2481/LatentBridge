@@ -1,4 +1,4 @@
-"""E09: cross-model retrieval on a labelled benchmark (BEIR SciFact).
+"""E09: cross-model retrieval on a labelled benchmark (BEIR SciFact, NFCorpus).
 
 Queries are embedded with model A, mapped into model B's space, and searched
 against a corpus embedded with B. Reference points:
@@ -26,33 +26,73 @@ def recall_at_k(ranked, relevant, k=10):
     return len(rel & set(ranked[:k])) / len(rel) if rel else 0.0
 
 
-def score_run(query_vecs, corpus_vecs, query_ids, doc_ids, qrels, k=10):
-    """Mean nDCG@k and Recall@k over queries present in qrels (cosine ranking)."""
+def per_query_scores(query_vecs, corpus_vecs, query_ids, doc_ids, qrels, k=10):
+    """nDCG@k and Recall@k per query (cosine ranking), for queries present in qrels."""
     scores = rows_unit(query_vecs) @ rows_unit(corpus_vecs).T
     top = np.argsort(-scores, axis=1, kind='stable')[:, :k]
-    nd, rc = [], []
+    kept, nd, rc = [], [], []
     for qi, qid in enumerate(query_ids):
         rel = qrels.get(qid)
         if not rel:
             continue
         ranked = [doc_ids[j] for j in top[qi]]
+        kept.append(qid)
         nd.append(ndcg_at_k(ranked, rel, k))
         rc.append(recall_at_k(ranked, rel, k))
-    return {f'ndcg_at_{k}': float(np.mean(nd)), f'recall_at_{k}': float(np.mean(rc)), 'queries': len(nd)}
+    return {'query_ids': kept, f'ndcg_at_{k}': np.array(nd), f'recall_at_{k}': np.array(rc)}
+
+
+def score_run(query_vecs, corpus_vecs, query_ids, doc_ids, qrels, k=10):
+    """Mean nDCG@k and Recall@k over queries present in qrels (cosine ranking)."""
+    pq = per_query_scores(query_vecs, corpus_vecs, query_ids, doc_ids, qrels, k)
+    return {f'ndcg_at_{k}': float(np.mean(pq[f'ndcg_at_{k}'])),
+            f'recall_at_{k}': float(np.mean(pq[f'recall_at_{k}'])), 'queries': len(pq['query_ids'])}
+
+
+def build_methods(q_a, q_b, c_a, c_b, fit_a, fit_b, seed=0):
+    """Return {'methods': {name: (query_vecs, corpus_vecs)}, 'ridge', 'anchors', 'fit_pairs'}."""
+    fit_a, fit_b = rows_unit(fit_a), rows_unit(fit_b)
+    qa = rows_unit(q_a)
+    methods = {'ceiling_b': (q_b, c_b), 'a_native': (q_a, c_a)}
+    if q_a.shape[1] == c_b.shape[1]:
+        methods['floor_unaligned'] = (q_a, c_b)
+    ridge, _ = tune_ridge(fit_a, fit_b, seed=seed)
+    anchors, _ = tune_anchors(fit_a, fit_b, seed=seed)
+    shuffled = fit_b[np.random.default_rng(seed).permutation(len(fit_b))]
+    methods['stiefel'] = (qa @ fit_stiefel(fit_a, fit_b), c_b)
+    methods['linear_tuned'] = (qa @ fit_linear(fit_a, fit_b, ridge), c_b)
+    methods['relative_tuned'] = (qa @ fit_a[:anchors].T, rows_unit(c_b) @ fit_b[:anchors].T)
+    methods['shuffled_control'] = (qa @ fit_stiefel(fit_a, shuffled), c_b)
+    return {'methods': methods, 'ridge': ridge, 'anchors': anchors, 'fit_pairs': len(fit_a)}
 
 
 def evaluate_retrieval(q_a, q_b, c_a, c_b, fit_a, fit_b, query_ids, doc_ids, qrels, seed=0, k=10):
     """q_*: queries embedded by A/B; c_*: corpus by A/B; fit_*: paired training texts by A/B."""
-    fit_a, fit_b = rows_unit(fit_a), rows_unit(fit_b)
-    run = lambda q, c: score_run(q, c, query_ids, doc_ids, qrels, k)
-    out = {'ceiling_b': run(q_b, c_b), 'a_native': run(q_a, c_a)}
-    if q_a.shape[1] == c_b.shape[1]:
-        out['floor_unaligned'] = run(q_a, c_b)
-    ridge, _ = tune_ridge(fit_a, fit_b, seed=seed)
-    anchors, _ = tune_anchors(fit_a, fit_b, seed=seed)
-    shuffled = fit_b[np.random.default_rng(seed).permutation(len(fit_b))]
-    out['stiefel'] = run(rows_unit(q_a) @ fit_stiefel(fit_a, fit_b), c_b)
-    out['linear_tuned'] = run(rows_unit(q_a) @ fit_linear(fit_a, fit_b, ridge), c_b)
-    out['relative_tuned'] = run(rows_unit(q_a) @ fit_a[:anchors].T, rows_unit(c_b) @ fit_b[:anchors].T)
-    out['shuffled_control'] = run(rows_unit(q_a) @ fit_stiefel(fit_a, shuffled), c_b)
-    return {'methods': out, 'ridge': ridge, 'anchors': anchors, 'fit_pairs': len(fit_a)}
+    built = build_methods(q_a, q_b, c_a, c_b, fit_a, fit_b, seed)
+    out = {name: score_run(q, c, query_ids, doc_ids, qrels, k) for name, (q, c) in built['methods'].items()}
+    return {'methods': out, 'ridge': built['ridge'], 'anchors': built['anchors'], 'fit_pairs': built['fit_pairs']}
+
+
+def paired_bootstrap(diff, n_boot=10000, seed=0):
+    """Percentile bootstrap over queries for the mean of per-query differences.
+    p_two_sided is the bootstrap approximation 2 * min(P(mean <= 0), P(mean >= 0)), capped at 1."""
+    diff = np.asarray(diff, dtype=float)
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, len(diff), size=(n_boot, len(diff)))
+    means = diff[idx].mean(axis=1)
+    lo, hi = np.percentile(means, [2.5, 97.5])
+    p = min(1.0, 2 * min(np.mean(means <= 0), np.mean(means >= 0)))
+    return {'mean_diff': float(diff.mean()), 'ci_low': float(lo), 'ci_high': float(hi),
+            'p_two_sided': float(p), 'n': int(len(diff)), 'n_boot': int(n_boot)}
+
+
+def holm(pvalues):
+    """Holm–Bonferroni adjusted p-values, in the input order."""
+    p = np.asarray(pvalues, dtype=float)
+    order = np.argsort(p)
+    adj = np.empty_like(p)
+    running = 0.0
+    for rank, i in enumerate(order):
+        running = max(running, (len(p) - rank) * p[i])
+        adj[i] = min(1.0, running)
+    return adj.tolist()
