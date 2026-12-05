@@ -131,3 +131,31 @@ Lectura:
 - Stiefel vs lineal depende del par: con mpnet (dimensión y arquitectura distintas) Stiefel gana por 3 puntos (transductivo) y por 7 (externo); con bge el lineal gana por 2 puntos (transductivo) y empatan con ajuste externo (0.536 vs 0.544, dentro de ~1.5 desvíos).
 - Ajustar con un corpus de otro dominio cuesta 8–10 puntos: el mapa aprendido no es universal.
 - La representación relativa queda muy por debajo en todos los casos.
+
+## E09 en un segundo dataset: NFCorpus (BEIR)
+
+Mismo protocolo que en SciFact, con NFCorpus como dataset de búsqueda (3.633 documentos médicos y de nutrición, 323 consultas de test escritas por público general, relevancia graduada 1–2) y el corpus de SciFact (5.183 documentos) como corpus externo para ajustar. Archivos: `retrieval_nfcorpus_minilm_to_{bge,bge_prefixed,mpnet}.json`. Los nombres de caché de `scripts/beir_retrieval.py` ahora dependen del dataset (antes decían "scifact" fijo, lo que habría reutilizado embeddings equivocados); el ajuste transductivo se llama `target_corpus` (en los JSON de SciFact, `scifact_corpus`).
+
+nDCG@10 (desvíos ≤ 0.004 salvo relativa externa en bge, ± 0.014):
+
+| | MiniLM → bge-small | MiniLM → mpnet |
+|---|---:|---:|
+| Techo: consultas con B (bge con prefijo: 0.344) | 0.341 | 0.333 |
+| Solo A | 0.319 | 0.319 |
+| Piso: A sin alinear | 0.125 | n/a |
+| Stiefel, ajuste en NFCorpus | **0.283** | **0.288** |
+| Lineal ajustado, NFCorpus | 0.260 | 0.263 |
+| Relativa ajustada, NFCorpus | 0.111 | 0.145 |
+| Stiefel, ajuste externo (SciFact) | **0.249** | **0.255** |
+| Lineal ajustado, externo | 0.228 | 0.215 |
+| Relativa ajustada, externo | 0.078 | 0.118 |
+| Control mezclado | ≤ 0.012 | ≤ 0.013 |
+
+Los techos coinciden en orden de magnitud con lo publicado para estos modelos en NFCorpus (~0.31–0.34), lo que sirve de verificación del pipeline. Recall@10 es bajo en todos los métodos (≤ 0.17) porque cada consulta tiene muchos documentos relevantes; por eso el control mezclado queda en ~0.01 y no en 0.
+
+Lectura, junto con SciFact:
+- **Se repite el resultado negativo:** ningún mapeo supera a usar el modelo A solo.
+- El mejor mapeo alcanza 83–86% del techo con ajuste transductivo y 73–77% con ajuste externo; en SciFact, 88% y 74–75%.
+- **Stiefel le gana al lineal en las 4 condiciones de NFCorpus** (2–4 puntos). En total, Stiefel gana en 6 de 8 condiciones; las dos excepciones son MiniLM→bge en SciFact (el lineal gana por 2 puntos con ajuste transductivo; con ajuste externo es casi un empate).
+- El prefijo de consulta de bge sube el techo 0.003 en NFCorpus y lo baja 0.015 en SciFact: efecto chico y de signo variable.
+- Límites: dos datasets, un solo modelo emisor (MiniLM) y diferencias de pocos puntos sin intervalos por consulta.
