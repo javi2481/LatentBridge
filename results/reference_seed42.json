@@ -1,0 +1,122 @@
+{
+  "scope": "synthetic reference experiment; no LLM or upstream claims",
+  "seed": 42,
+  "dim": 64,
+  "rows": 256,
+  "environment": {
+    "python": "3.13.5",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "transport": {
+    "reference_exact": true,
+    "roundtrip_ns_single_observation": 8023098
+  },
+  "comparisons": {
+    "identity": {
+      "exact_digest_match": true,
+      "max_abs_error": 0.0,
+      "mean_cosine": 1.0,
+      "changed_code_rows": 0,
+      "mean_code_hamming_fraction": 0.0,
+      "recall_at_1": 1.0,
+      "recall_at_5": 1.0
+    },
+    "tiny_noise": {
+      "exact_digest_match": false,
+      "max_abs_error": 4.902482032775879e-06,
+      "mean_cosine": 0.9999999999684152,
+      "changed_code_rows": 0,
+      "mean_code_hamming_fraction": 0.0,
+      "recall_at_1": 1.0,
+      "recall_at_5": 1.0
+    },
+    "wrong_row": {
+      "exact_digest_match": false,
+      "max_abs_error": 0.7283523678779602,
+      "mean_cosine": -0.0020691858204630754,
+      "changed_code_rows": 256,
+      "mean_code_hamming_fraction": 0.70587158203125,
+      "recall_at_1": 0.0,
+      "recall_at_5": 0.0078125
+    },
+    "random": {
+      "exact_digest_match": false,
+      "max_abs_error": 0.668309211730957,
+      "mean_cosine": -0.002305462605259368,
+      "changed_code_rows": 256,
+      "mean_code_hamming_fraction": 0.7135009765625,
+      "recall_at_1": 0.00390625,
+      "recall_at_5": 0.03125
+    },
+    "unaligned": {
+      "exact_digest_match": false,
+      "max_abs_error": 0.754181206478888,
+      "mean_cosine": -0.07958582568375674,
+      "changed_code_rows": 256,
+      "mean_code_hamming_fraction": 0.7275390625,
+      "recall_at_1": 0.0,
+      "recall_at_5": 0.0
+    },
+    "aligned_heldout": {
+      "exact_digest_match": false,
+      "max_abs_error": 9.43689570931383e-16,
+      "mean_cosine": 1.0,
+      "changed_code_rows": 0,
+      "mean_code_hamming_fraction": 0.0,
+      "recall_at_1": 1.0,
+      "recall_at_5": 1.0
+    },
+    "reference_quant4": {
+      "exact_digest_match": false,
+      "max_abs_error": 0.06666036446889245,
+      "mean_cosine": 0.9559752606994179,
+      "changed_code_rows": 0,
+      "mean_code_hamming_fraction": 0.0,
+      "recall_at_1": 1.0,
+      "recall_at_5": 1.0
+    }
+  },
+  "geometry": {
+    "original_defect": 7.730366558544354e-16,
+    "quantized_defect": 0.613912769771806,
+    "retracted_defect": 3.5484879728833246e-15,
+    "retracted_mean_column_cosine": 0.9624183914199678
+  },
+  "hops": [
+    {
+      "hops": 1,
+      "mean_cosine": 0.9561374614953312,
+      "recall_at_1": 1.0
+    },
+    {
+      "hops": 2,
+      "mean_cosine": 0.9561374614953312,
+      "recall_at_1": 1.0
+    },
+    {
+      "hops": 5,
+      "mean_cosine": 0.9561374614953312,
+      "recall_at_1": 1.0
+    },
+    {
+      "hops": 10,
+      "mean_cosine": 0.9561374614953312,
+      "recall_at_1": 1.0
+    },
+    {
+      "hops": 20,
+      "mean_cosine": 0.9561374614953312,
+      "recall_at_1": 1.0
+    }
+  ],
+  "compression": {
+    "fp32_bytes": 65536,
+    "baseline_uint8_bytes": 16384,
+    "ideal_packed_4bit_bytes": 8192
+  },
+  "upstream": {
+    "status": "not requested"
+  }
+}
