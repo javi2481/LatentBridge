@@ -1,0 +1,109 @@
+{
+  "scope": "user-supplied embeddings (paired rows)",
+  "files": [
+    "data\\glove\\a.npy",
+    "data\\glove\\b.npy"
+  ],
+  "rows": 20000,
+  "dim_a": 100,
+  "dim_b": 100,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "summary": {
+    "anchors": {
+      "mean": 256.0,
+      "std": 0.0,
+      "min": 256.0,
+      "max": 256.0
+    },
+    "chance_recall_at_1": {
+      "mean": 0.0001,
+      "std": 0.0,
+      "min": 0.0001,
+      "max": 0.0001
+    },
+    "methods.linear.recall_at_1": {
+      "mean": 0.46438000000000007,
+      "std": 0.0016649324310613908,
+      "min": 0.4617,
+      "max": 0.4656
+    },
+    "methods.linear.recall_at_10": {
+      "mean": 0.72052,
+      "std": 0.0021135278564523396,
+      "min": 0.7182,
+      "max": 0.7227
+    },
+    "methods.no_alignment.recall_at_1": {
+      "mean": 2e-05,
+      "std": 4.47213595499958e-05,
+      "min": 0.0,
+      "max": 0.0001
+    },
+    "methods.no_alignment.recall_at_10": {
+      "mean": 0.0006200000000000001,
+      "std": 0.00021679483388678796,
+      "min": 0.0004,
+      "max": 0.0009
+    },
+    "methods.relative.recall_at_1": {
+      "mean": 0.17129999999999998,
+      "std": 0.009034102058312165,
+      "min": 0.1566,
+      "max": 0.1814
+    },
+    "methods.relative.recall_at_10": {
+      "mean": 0.37208,
+      "std": 0.01631018086962864,
+      "min": 0.3473,
+      "max": 0.3921
+    },
+    "methods.shuffled_control.recall_at_1": {
+      "mean": 0.00014,
+      "std": 0.00011401754250991379,
+      "min": 0.0,
+      "max": 0.0003
+    },
+    "methods.shuffled_control.recall_at_10": {
+      "mean": 0.0016399999999999997,
+      "std": 0.00034351128074635337,
+      "min": 0.0013,
+      "max": 0.0021
+    },
+    "methods.stiefel.recall_at_1": {
+      "mean": 0.55912,
+      "std": 0.0017935997323817782,
+      "min": 0.557,
+      "max": 0.561
+    },
+    "methods.stiefel.recall_at_10": {
+      "mean": 0.78648,
+      "std": 0.0023134389985473916,
+      "min": 0.7833,
+      "max": 0.7897
+    },
+    "stiefel_map_defect": {
+      "mean": 2.6251319065029532e-14,
+      "std": 1.2783899478454146e-15,
+      "min": 2.5189974806322098e-14,
+      "max": 2.8264881431943798e-14
+    },
+    "test_pairs": {
+      "mean": 10000.0,
+      "std": 0.0,
+      "min": 10000.0,
+      "max": 10000.0
+    },
+    "train_pairs": {
+      "mean": 10000.0,
+      "std": 0.0,
+      "min": 10000.0,
+      "max": 10000.0
+    }
+  }
+}
