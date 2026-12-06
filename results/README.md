@@ -398,7 +398,7 @@ Lectura:
 
 # Primera ejecución real de PMTP (`--upstream`)
 
-`pmtp_upstream_seed42.json` es salida real de `latentbridge --upstream --seed 42`, ejecutado en un entorno virtual aislado con `PYTHONPATH` apuntando al clon de POLYDIM_EinSof en el commit `0892934f0e36936d3f9ef4af8cd00c210604abb0` (licencia MIT, árbol limpio, sin binarios nativos en `pmtp/`). La procedencia completa (commit, versiones, hash del resultado) está en `pmtp_upstream_seed42.provenance.json`. Antes de ejecutar se revisó el código (ver `docs/pmtp_review.md`) y el adaptador detiene el hilo de vigilancia del bus al terminar.
+`pmtp_upstream_seed42.json` es salida real de `latentbridge --upstream --seed 42 --output results/pmtp_upstream_seed42.json`, ejecutado en un entorno virtual aislado con `PYTHONPATH` apuntando al clon de POLYDIM_EinSof en el commit `0892934f0e36936d3f9ef4af8cd00c210604abb0` (licencia MIT, árbol limpio, sin binarios nativos en `pmtp/`). La procedencia completa (commit, versiones, hash del resultado) está en `pmtp_upstream_seed42.provenance.json`. Antes de ejecutar se revisó el código (ver `docs/pmtp_review.md`) y el adaptador detiene el hilo de vigilancia del bus al terminar.
 
 | Medida | Valor |
 |---|---:|

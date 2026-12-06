@@ -1,6 +1,6 @@
 {
   "result_file": "pmtp_upstream_seed42.json",
-  "result_sha256": "dd7f9fef009ba5a25ff69fac400981c570c9e5c06acc1564e2a38788457a12a7",
+  "result_sha256": "ee8e1ba0987ebcbcf209c0433abcf72af680574acfcf2d492d735effba32fa8a",
   "command": "PYTHONPATH=<POLYDIM_EinSof clone> latentbridge --upstream --seed 42 --output results/pmtp_upstream_seed42.json",
   "upstream": {
     "repository": "https://github.com/AGT1973/POLYDIM_EinSof",
@@ -10,7 +10,7 @@
     "native_binaries_in_pmtp": [],
     "license": "MIT"
   },
-  "latentbridge_commit": "2d76c53d10108e57de13d38a23d7e96705cbec88",
+  "latentbridge_commit": "bf7f1f544a75579dd03dbefcd00f9001f773143e",
   "environment": {
     "python": "3.12.10",
     "platform": "Windows-11-10.0.26300-SP0",

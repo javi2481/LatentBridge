@@ -1,5 +1,5 @@
 {
-  "scope": "synthetic reference experiment; no LLM or upstream claims",
+  "scope": "synthetic reference experiment plus a single-process PMTP upstream roundtrip; no LLM, IPC, zero-copy or latency claims",
   "seed": 42,
   "dim": 64,
   "rows": 256,
@@ -11,7 +11,7 @@
   },
   "transport": {
     "reference_exact": true,
-    "roundtrip_ns_single_observation": 145400
+    "roundtrip_ns_single_observation": 199500
   },
   "comparisons": {
     "identity": {
