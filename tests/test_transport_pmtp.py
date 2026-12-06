@@ -79,3 +79,40 @@ def test_input_vector_is_not_modified(fake_pmtp):
     before = x.copy()
     pmtp_roundtrip(x)
     assert np.array_equal(x, before) and x.dtype == np.float32
+
+
+def test_read_error_is_not_masked_by_failing_stop_watchdog(fake_pmtp):
+    class BothFail(FakeBus):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, fail_read=True, **kwargs)
+
+        def stop_watchdog(self):
+            self.calls.append('stop_watchdog')
+            raise RuntimeError('watchdog failed')
+
+    fake_pmtp.PmtpShmBus = BothFail
+    with pytest.raises(RuntimeError, match='read failed') as info:
+        pmtp_roundtrip(np.ones(4) / 2.0)
+    assert any('watchdog failed' in note for note in info.value.__notes__)
+
+
+def test_cleanup_error_reaches_caller(fake_pmtp):
+    class CleanupFails(FakeBus):
+        def cleanup(self):
+            self.calls.append('cleanup')
+            raise RuntimeError('cleanup failed')
+
+    fake_pmtp.PmtpShmBus = CleanupFails
+    with pytest.raises(RuntimeError, match='cleanup failed'):
+        pmtp_roundtrip(np.ones(4) / 2.0)
+
+
+def test_stop_watchdog_error_raises_after_successful_roundtrip(fake_pmtp):
+    class WatchdogFails(FakeBus):
+        def stop_watchdog(self):
+            self.calls.append('stop_watchdog')
+            raise RuntimeError('watchdog failed')
+
+    fake_pmtp.PmtpShmBus = WatchdogFails
+    with pytest.raises(RuntimeError, match='watchdog failed'):
+        pmtp_roundtrip(np.ones(4) / 2.0)

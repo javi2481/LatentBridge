@@ -28,10 +28,28 @@ def pmtp_roundtrip(x):
     bus = PmtpShmBus(prefix='lb'+uuid.uuid4().hex[:12], max_slabs=8, max_dim=len(x))
     try:
         descriptor = bus.publish_tensor(x)
-        return np.asarray(bus.read_tensor(descriptor)).copy()
-    finally:
+        received = np.asarray(bus.read_tensor(descriptor)).copy()
+    except BaseException as error:
+        _shutdown(bus, primary=error)
+        raise
+    _shutdown(bus)
+    return received
+
+
+def _shutdown(bus, primary=None):
+    """Run every shutdown step; never let a shutdown error hide the primary one."""
+    # cleanup() does not stop the upstream watchdog thread (docs/pmtp_review.md).
+    errors = []
+    for step in (bus.cleanup, bus.stop_watchdog):
         try:
-            bus.cleanup()
-        finally:
-            # cleanup() does not stop the upstream watchdog thread (docs/pmtp_review.md).
-            bus.stop_watchdog()
+            step()
+        except Exception as exc:
+            errors.append(exc)
+    if primary is not None:
+        for exc in errors:
+            primary.add_note(f'PMTP shutdown also failed: {exc!r}')
+        return
+    if errors:
+        for exc in errors[1:]:
+            errors[0].add_note(f'PMTP shutdown also failed: {exc!r}')
+        raise errors[0]
