@@ -30,4 +30,8 @@ def pmtp_roundtrip(x):
         descriptor = bus.publish_tensor(x)
         return np.asarray(bus.read_tensor(descriptor)).copy()
     finally:
-        bus.cleanup()
+        try:
+            bus.cleanup()
+        finally:
+            # cleanup() does not stop the upstream watchdog thread (docs/pmtp_review.md).
+            bus.stop_watchdog()
