@@ -1,0 +1,27 @@
+{
+  "result_file": "pmtp_upstream_seed42.json",
+  "result_sha256": "dd7f9fef009ba5a25ff69fac400981c570c9e5c06acc1564e2a38788457a12a7",
+  "command": "PYTHONPATH=<POLYDIM_EinSof clone> latentbridge --upstream --seed 42 --output results/pmtp_upstream_seed42.json",
+  "upstream": {
+    "repository": "https://github.com/AGT1973/POLYDIM_EinSof",
+    "commit": "0892934f0e36936d3f9ef4af8cd00c210604abb0",
+    "working_tree_clean": true,
+    "module_resolved_to": "pmtp/__init__.py",
+    "native_binaries_in_pmtp": [],
+    "license": "MIT"
+  },
+  "latentbridge_commit": "2d76c53d10108e57de13d38a23d7e96705cbec88",
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "isolated_venv": true,
+    "packages": {
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "safetensors": "0.8.0",
+      "semq": "1.1.0",
+      "latentbridge-lab": "0.5.0"
+    }
+  },
+  "scope": "single-process publish/read of one 64-dim unit vector via PmtpShmBus; no IPC, zero-copy, latency or alignment claims"
+}
