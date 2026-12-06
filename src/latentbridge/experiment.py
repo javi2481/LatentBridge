@@ -60,6 +60,8 @@ def run(seed=42, dim=64, n=256, upstream=False):
         # Fail visibly if dependencies or real upstream calls fail.
         sent64 = rows_unit(x[:1])[0]
         got = pmtp_roundtrip(sent64)
+        result['scope'] = ('synthetic reference experiment plus a single-process PMTP upstream roundtrip; '
+                           'no LLM, IPC, zero-copy or latency claims')
         result['upstream'] = {'status':'executed','pmtp_audit':audit(sent64[None,:],got[None,:]),
                               'semq_transport_diff':semq_audit(sent64[None,:],got[None,:]),
                               'semq_controls':{k:semq_audit(x,variants[k]) for k in ('identity','tiny_noise','wrong_row','random')}}

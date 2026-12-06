@@ -395,3 +395,17 @@ Lectura:
 - **"Afecta un top-10" no equivale a "empeora la métrica".** A 4 bits, 811–859 documentos cambian algún top-10 por sí solos, pero el nDCG@10 conjunto no baja de forma significativa: casi siempre son intercambios entre documentos no relevantes. Con ruido de 1e-2, más de 1.600 documentos cambian algún top-10 en cada dataset, y el nDCG baja con significancia solo en NFCorpus.
 - **Respuesta a la pregunta 1:** la auditoría simbólica sirve para localizar por documento que algo cambió (la identidad da 0 marcados y 0 afectados, como debe ser), pero no dice qué cambios importan para la recuperación: marca de más con perturbaciones chicas y no ve la pérdida de su propio codec. La auditoría de referencia marca de menos. Para saber el impacto hay que medir sobre la tarea.
 - Límites: el impacto es aislado por documento (el efecto conjunto puede diferir); solo consultas directas del receptor; un codec SEMQ (`quant`, bins=8) para auditar; Floor calibrado con nulos **simulados** (ruido 1e-5, no re-embeddings reales en otro hardware); un modelo y dos datasets.
+
+# Primera ejecución real de PMTP (`--upstream`)
+
+`pmtp_upstream_seed42.json` es salida real de `latentbridge --upstream --seed 42 --output results/pmtp_upstream_seed42.json`, ejecutado en un entorno virtual aislado con `PYTHONPATH` apuntando al clon de POLYDIM_EinSof en el commit `0892934f0e36936d3f9ef4af8cd00c210604abb0` (licencia MIT, árbol limpio, sin binarios nativos en `pmtp/`). La procedencia completa (commit, versiones, hash del resultado) está en `pmtp_upstream_seed42.provenance.json`. Antes de ejecutar se revisó el código (ver `docs/pmtp_review.md`) y el adaptador detiene el hilo de vigilancia del bus al terminar.
+
+| Medida | Valor |
+|---|---:|
+| Huella SHA-256 idéntica tras publicar y leer | sí |
+| Error absoluto máximo | 0.0 |
+| Coseno | 1.0 |
+| Filas SEMQ cambiadas (vector transportado) | 0 de 1 |
+| Controles SEMQ (idéntico / ruido 1e-6 / fila incorrecta / aleatorio) | 0 / 0 / 256 / 256 de 256 |
+
+Alcance: un vector unitario de 64 dimensiones publicado y leído con `PmtpShmBus` **dentro de un mismo proceso**. Prueba que el contenedor de PMTP devuelve los datos sin alterarlos. No mide comunicación entre procesos, transporte sin copia, latencia ni alineación entre modelos.
